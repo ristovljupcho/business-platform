@@ -1,5 +1,6 @@
 package com.businessplatform.api.product.service;
 
+import com.businessplatform.api.category.repository.CategoryRepository;
 import com.businessplatform.api.product.dto.CreateProductRequest;
 import com.businessplatform.api.product.dto.UpdateProductRequest;
 import com.businessplatform.api.product.mapper.ProductMapper;
@@ -27,18 +28,20 @@ class ProductServiceTests {
 
     private ProductRepository repository;
     private ProductService service;
+    private CategoryRepository categories;
 
     @BeforeEach
     void setUp() {
         repository = mock(ProductRepository.class);
-        service = new ProductServiceImpl(repository, Mappers.getMapper(ProductMapper.class));
+        categories = mock(CategoryRepository.class);
+        service = new ProductServiceImpl(repository, Mappers.getMapper(ProductMapper.class), categories);
     }
 
     @Test
     void createsDraftWhenStatusIsOmitted() {
         when(repository.saveAndFlush(any(Product.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        var response = service.create(new CreateProductRequest("Nike shirt", "nike-shirt", null, null));
+        var response = service.create(new CreateProductRequest("Nike shirt", "nike-shirt", null, null, null));
 
         assertThat(response.status()).isEqualTo(ProductStatus.DRAFT);
         assertThat(response.name()).isEqualTo("Nike shirt");
@@ -49,9 +52,18 @@ class ProductServiceTests {
         when(repository.existsBySlug("nike-shirt")).thenReturn(true);
 
         assertThatThrownBy(() -> service.create(
-                new CreateProductRequest("Nike shirt", "nike-shirt", null, null)))
+                new CreateProductRequest("Nike shirt", "nike-shirt", null, null, null)))
                 .isInstanceOfSatisfying(ResponseStatusException.class,
                         exception -> assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.CONFLICT));
+        verify(repository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void rejectsMissingCategoryBeforeSavingProduct() {
+        assertThatThrownBy(() -> service.create(
+                new CreateProductRequest("Nike shirt", "nike-shirt", null, null, 99L)))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        exception -> assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
         verify(repository, never()).saveAndFlush(any());
     }
 
@@ -70,7 +82,7 @@ class ProductServiceTests {
         when(repository.findById(1L)).thenReturn(Optional.of(product));
 
         assertThatThrownBy(() -> service.update(1L,
-                new UpdateProductRequest("Changed", "changed", null, ProductStatus.ACTIVE, 1L)))
+                new UpdateProductRequest("Changed", "changed", null, ProductStatus.ACTIVE, 1L, null)))
                 .isInstanceOfSatisfying(ResponseStatusException.class,
                         exception -> assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.CONFLICT));
         assertThat(product.getName()).isEqualTo("Original");
@@ -83,7 +95,7 @@ class ProductServiceTests {
         when(repository.findById(1L)).thenReturn(Optional.of(product));
 
         var response = service.update(1L,
-                new UpdateProductRequest("Changed", "changed", null, ProductStatus.ACTIVE, 2L));
+                new UpdateProductRequest("Changed", "changed", null, ProductStatus.ACTIVE, 2L, null));
 
         assertThat(response.id()).isEqualTo(1L);
         assertThat(response.name()).isEqualTo("Changed");

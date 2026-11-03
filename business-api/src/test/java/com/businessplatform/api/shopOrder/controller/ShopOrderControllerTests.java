@@ -1,0 +1,38 @@
+package com.businessplatform.api.shopOrder.controller;
+
+import com.businessplatform.api.common.exception.GlobalExceptionHandler;
+import com.businessplatform.api.shopOrder.service.ShopOrderService;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+class ShopOrderControllerTests {
+
+    @Test
+    void validatesNestedOrderItemsBeforeCheckout() throws Exception {
+        var service = mock(ShopOrderService.class);
+        var mvc = MockMvcBuilders.standaloneSetup(new ShopOrderController(service))
+                .setControllerAdvice(new GlobalExceptionHandler()).build();
+
+        mvc.perform(post("/api/shopOrders").contentType(MediaType.APPLICATION_JSON).content("""
+                        {
+                          "checkoutKey": "checkout-1",
+                          "recipientName": "Customer",
+                          "phone": "+38970000000",
+                          "addressLine1": "Street 1",
+                          "city": "Skopje",
+                          "postalCode": "1000",
+                          "country": "MK",
+                          "items": [{"variantId": 2, "quantity": 0}]
+                        }
+                        """))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(service);
+    }
+}

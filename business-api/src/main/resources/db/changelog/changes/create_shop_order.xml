@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   objectQuotingStrategy="QUOTE_ALL_OBJECTS"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                       https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="createShopOrder" author="businessPlatform" dbms="postgresql" runAlways="true" runOnChange="true">
+        <preConditions onFail="MARK_RAN" onError="HALT">
+            <not>
+                <tableExists schemaName="shop" tableName="shop_order"/>
+            </not>
+        </preConditions>
+
+        <createTable schemaName="shop" tableName="shop_order">
+            <column name="id" type="BIGINT" autoIncrement="true" generationType="BY DEFAULT">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="order_number" type="VARCHAR(40)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="checkout_key" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(20)" defaultValue="PLACED">
+                <constraints nullable="false"/>
+            </column>
+            <column name="payment_method" type="VARCHAR(30)" defaultValue="CASH_ON_DELIVERY">
+                <constraints nullable="false"/>
+            </column>
+            <column name="payment_status" type="VARCHAR(20)" defaultValue="UNPAID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="currency" type="VARCHAR(3)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="subtotal" type="NUMERIC(19,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="shipping_fee" type="NUMERIC(19,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="total" type="NUMERIC(19,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="recipient_name" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="phone" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="email" type="VARCHAR(254)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="address_line1" type="VARCHAR(300)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="address_line2" type="VARCHAR(300)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="city" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="postal_code" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="country" type="VARCHAR(2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="notes" type="VARCHAR(2000)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="archived" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addUniqueConstraint schemaName="shop" tableName="shop_order" columnNames="order_number" constraintName="order_number_unique"/>
+
+        <addUniqueConstraint schemaName="shop" tableName="shop_order" columnNames="checkout_key" constraintName="order_checkout_key_unique"/>
+
+        <createIndex schemaName="shop" tableName="shop_order" indexName="order_visible_index">
+            <column name="archived"/>
+            <column name="id"/>
+        </createIndex>
+
+        <sql><![CDATA[
+            ALTER TABLE shop."shop_order"
+                ADD CONSTRAINT order_status_valid CHECK (status IN ('PLACED','CONFIRMED','COMPLETED','CANCELLED')),
+                ADD CONSTRAINT order_payment_method_valid CHECK ("payment_method" = 'CASH_ON_DELIVERY'),
+                ADD CONSTRAINT order_payment_status_valid CHECK ("payment_status" IN ('UNPAID','PAID')),
+                ADD CONSTRAINT order_currency_valid CHECK (currency ~ '^[A-Z]{3}$'),
+                ADD CONSTRAINT order_amounts_valid CHECK (subtotal >= 0 AND "shipping_fee" >= 0 AND total = subtotal + "shipping_fee"),
+                ADD CONSTRAINT order_paid_state_valid CHECK ("payment_status" != 'PAID' OR status = 'COMPLETED');
+        ]]></sql>
+    </changeSet>
+</databaseChangeLog>

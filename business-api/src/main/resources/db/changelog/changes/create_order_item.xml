@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   objectQuotingStrategy="QUOTE_ALL_OBJECTS"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                       https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="createOrderItem" author="businessPlatform" dbms="postgresql" runAlways="true" runOnChange="true">
+        <preConditions onFail="MARK_RAN" onError="HALT">
+            <not>
+                <tableExists schemaName="shop" tableName="order_item"/>
+            </not>
+        </preConditions>
+
+        <createTable schemaName="shop" tableName="order_item">
+            <column name="id" type="BIGINT" autoIncrement="true" generationType="BY DEFAULT">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="order_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="variant_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="product_name" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="variant_description" type="VARCHAR(110)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sku" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="unit_price" type="NUMERIC(19,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="quantity" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="line_total" type="NUMERIC(19,2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addUniqueConstraint schemaName="shop" tableName="order_item" columnNames="order_id,variant_id" constraintName="order_variant_unique"/>
+
+        <addForeignKeyConstraint baseTableSchemaName="shop" baseTableName="order_item" baseColumnNames="order_id"
+                                 referencedTableSchemaName="shop" referencedTableName="shop_order" referencedColumnNames="id"
+                                 constraintName="item_order_foreign_key" onDelete="RESTRICT"/>
+
+        <addForeignKeyConstraint baseTableSchemaName="shop" baseTableName="order_item" baseColumnNames="variant_id"
+                                 referencedTableSchemaName="shop" referencedTableName="product_variant" referencedColumnNames="id"
+                                 constraintName="item_variant_foreign_key" onDelete="RESTRICT"/>
+
+        <createIndex schemaName="shop" tableName="order_item" indexName="item_variant_index">
+            <column name="variant_id"/>
+        </createIndex>
+
+        <sql><![CDATA[
+            ALTER TABLE shop."order_item"
+                ADD CONSTRAINT item_quantity_positive CHECK (quantity > 0),
+                ADD CONSTRAINT item_amounts_valid CHECK ("unit_price" >= 0 AND "line_total" = "unit_price" * quantity);
+        ]]></sql>
+    </changeSet>
+</databaseChangeLog>

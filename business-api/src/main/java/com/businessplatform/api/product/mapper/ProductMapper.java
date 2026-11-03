@@ -17,6 +17,7 @@ public interface ProductMapper {
     @Mapping(target = "slug", source = "slug")
     @Mapping(target = "description", source = "description")
     @Mapping(target = "status", source = "status", defaultValue = "DRAFT")
+    @Mapping(target = "categoryId", source = "categoryId")
     Product toEntity(CreateProductRequest request);
 
     ProductResponse toResponse(Product product);
@@ -26,5 +27,6 @@ public interface ProductMapper {
     @Mapping(target = "slug", source = "slug")
     @Mapping(target = "description", source = "description")
     @Mapping(target = "status", source = "status")
+    @Mapping(target = "categoryId", source = "categoryId")
     void updateEntity(UpdateProductRequest request, @MappingTarget Product product);
 }

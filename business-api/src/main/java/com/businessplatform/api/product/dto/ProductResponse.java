@@ -12,6 +12,7 @@ public record ProductResponse(
         ProductStatus status,
         Instant createdAt,
         Instant updatedAt,
-        Long version
+        Long version,
+        Long categoryId
 ) {
 }

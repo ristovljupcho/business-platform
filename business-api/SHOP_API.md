@@ -1,0 +1,177 @@
+# Shop API scaffold
+
+All routes support POST (create), GET (full list), GET /{id}, PUT /{id},
+and DELETE /{id}. List endpoints return JSON arrays ordered by ID, without pagination parameters.
+Updates require the current `version` from a GET response.
+
+| Route | Resource |
+| --- | --- |
+| `/api/products` | Products, including optional `categoryId` |
+| `/api/categories` | Categories |
+| `/api/productVariants` | Sellable size/color combinations |
+| `/api/productImages` | Product images, optionally specific to a variant |
+| `/api/shopOrders` | Orders with nested order items |
+
+## Neon connection
+
+The `neon` profile is enabled by default and reads `NEON_DATABASE_URL`,
+`NEON_DATABASE_USERNAME`, and `NEON_DATABASE_PASSWORD` from `.env` in the API's
+working directory. Use the shop's own Neon credentials; see `.env.example`.
+
+The application binds its Hikari datasource explicitly from Neon settings, so
+unrelated Windows `SPRING_DATASOURCE_URL`, username, or password settings cannot
+redirect it. Liquibase uses that same datasource and `neon.liquibase` settings,
+so global `SPRING_LIQUIBASE_*` variables cannot redirect migrations either.
+The connection pool defaults to at most five connections and no idle connections.
+
+## Catalog
+
+Create a category, then create or update a product with its `categoryId`.
+Publish a product with `status: "ACTIVE"` before accepting purchases.
+
+POST `/api/productVariants`:
+
+```json
+{
+  "productId": 1,
+  "sku": "NIKE-SHIRT-XL-BLUE",
+  "size": "XL",
+  "color": "Blue",
+  "price": 1200.00,
+  "stockQuantity": 8,
+  "active": true
+}
+```
+
+Use empty strings for size/color on a default variant with no options. SKU is
+unique across the shop; size/color combinations are unique within a product.
+`stockQuantity` means units still available for purchase, excluding placed orders.
+Variant and image PUT requests omit `productId`; their parent product is immutable.
+
+POST `/api/productImages`:
+
+```json
+{
+  "productId": 1,
+  "variantId": 1,
+  "url": "https://example.com/shirt-blue.jpg",
+  "altText": "Blue Nike shirt",
+  "sortOrder": 0
+}
+```
+
+Omit `variantId` for a shared image. A variant-specific image must reference a
+variant belonging to the same product. Foreign keys prevent deleting referenced
+catalog records; deactivate variants or archive products instead.
+
+## Cash on delivery orders
+
+Configure `SHOP_CURRENCY` and `SHOP_SHIPPING_FEE` in `.env` (defaults: MKD and 0.00).
+All prices use that currency; changing it does not convert existing catalog prices.
+Prices are final unit prices; tax calculations and discounts are outside this scaffold.
+
+POST `/api/shopOrders`:
+
+```json
+{
+  "checkoutKey": "a-unique-key-for-this-checkout",
+  "recipientName": "Customer Name",
+  "phone": "+38970000000",
+  "email": "customer@example.com",
+  "addressLine1": "Street 1",
+  "addressLine2": null,
+  "city": "Skopje",
+  "postalCode": "1000",
+  "country": "MK",
+  "notes": "Call before delivery",
+  "items": [{"variantId": 1, "quantity": 2}]
+}
+```
+
+Checkout keys are unique; reusing one returns 409 and cannot create a second order.
+Duplicate variants in a request are rejected; increase their quantity instead.
+Prices, product names, SKU, options, currency, shipping fee, and the delivery address
+are saved as snapshots. The server calculates totals and deducts stock transactionally.
+Variant row locks prevent simultaneous checkouts from overselling.
+
+PUT `/api/shopOrders/1`:
+
+```json
+{
+  "status": "CONFIRMED",
+  "paymentStatus": "UNPAID",
+  "notes": "Confirmed by phone",
+  "version": 0
+}
+```
+
+Status progresses `PLACED` → `CONFIRMED` → `COMPLETED`. Placed or confirmed unpaid
+orders can become `CANCELLED`. Payment is always `CASH_ON_DELIVERY`; mark it `PAID`
+manually after confirming collection/remittance, only on a completed order.
+Completing an order leaves it unpaid unless explicitly marked paid. Payment reversal,
+returns, and refunds are outside this scaffold.
+
+Order items are managed through their order, not through independent endpoints.
+While an order remains `PLACED` and `UNPAID`, PUT may include `items` with the full
+desired list. Omitted items are removed, new variants are added, and changed quantities
+reconcile stock. Existing items retain their original prices. Omit `items` to leave them
+unchanged. Customer/delivery snapshots are immutable after creation.
+
+Cancellation restores stock exactly once. DELETE cancels and archives an eligible
+unpaid order; completed or paid orders cannot be deleted. Archived orders disappear
+from API reads, while their history remains in the database.
+
+No courier integration or tracking is included. Authentication and authorization
+are not implemented; these management routes are not ready for public exposure.
+
+## Migrations and verification
+
+Each table has one current creation changelog in `db/changelog/changes`.
+The master creates the schema, then tables in foreign-key dependency order.
+All entities inherit audit fields and optimistic locking from `AbstractEntity`.
+
+Creation changesets use `runAlways`, `runOnChange`, and a table-existence precondition.
+On startup, missing tables are created and existing tables are skipped. When changing
+a structure, edit that table's creation file and manually drop the table before
+restarting the API. Existing tables are never altered automatically.
+
+Drop dependent tables together when foreign keys require it. Dropping a referenced
+table with CASCADE can remove constraints from surviving tables; their creation files
+will not repair those constraints unless those tables are also recreated.
+
+The changelogs were validated with Liquibase offline, and PostgreSQL SQL was generated
+for review. Unit/controller tests cover catalog boundaries, order validation, snapshots,
+stock arithmetic, cancellations, edits, and payment/status rules. Application compilation,
+test execution, and live database migrations require a separate run per AGENTS.md.
+
+## Mock data
+
+Add `LIQUIBASE_CONTEXTS=mock` to `.env`, then start the API against a development
+database. `db/changelog/mock/mock_data.xml` is the only mock data file. Remove the
+setting afterward if desired; restarting does not insert duplicate mock datasets.
+
+The seed uses the configured `SHOP_CURRENCY` and contains 3 categories, 5 products,
+9 variants, 6 placeholder images, 5 fictional orders, and 6 order items. It includes
+draft and sold-out products and placed, confirmed, completed, paid, and cancelled
+orders. Stock already accounts for every non-cancelled order; cancelled orders have
+their stock restored. Historical sample orders have zero shipping fees.
+
+Mock slugs, SKUs, order numbers, and checkout keys have a `mock`/`MOCK` prefix.
+IDs come from the normal identity sequences and relationships resolve through unique
+slugs/SKUs/order numbers, so existing records are not overwritten. Each table's mock
+changeset runs only when that table has no mock records. An empty recreated table can
+therefore receive its mock dataset again. Partially present mock datasets are left
+unchanged; this is not a row-by-row synchronization mechanism.
+
+The changeset uses `context="@mock"`, so omitting a context skips all mock data.
+Offline Liquibase validation and SQL checks confirmed zero fixture inserts without
+the context and all 34 inserts with it. No data was inserted into Neon.
+
+## Naming conventions
+
+Java types use PascalCase; fields, methods, packages, and API JSON properties use
+camelCase. Database objects and Liquibase filenames use snake_case; Markdown
+filenames use uppercase.
+
+Creation changelogs directly define the current snake_case database structure.
+There are no legacy, alteration, or normalization changelogs.

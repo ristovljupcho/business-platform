@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   objectQuotingStrategy="QUOTE_ALL_OBJECTS"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                       https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="createProductImage" author="businessPlatform" dbms="postgresql" runAlways="true" runOnChange="true">
+        <preConditions onFail="MARK_RAN" onError="HALT">
+            <not>
+                <tableExists schemaName="shop" tableName="product_image"/>
+            </not>
+        </preConditions>
+
+        <createTable schemaName="shop" tableName="product_image">
+            <column name="id" type="BIGINT" autoIncrement="true" generationType="BY DEFAULT">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="product_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="variant_id" type="BIGINT">
+                <constraints nullable="true"/>
+            </column>
+            <column name="url" type="VARCHAR(2048)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="alt_text" type="VARCHAR(300)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sort_order" type="INTEGER" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint baseTableSchemaName="shop" baseTableName="product_image" baseColumnNames="product_id"
+                                 referencedTableSchemaName="shop" referencedTableName="product" referencedColumnNames="id"
+                                 constraintName="image_product_foreign_key" onDelete="RESTRICT"/>
+
+        <addForeignKeyConstraint baseTableSchemaName="shop" baseTableName="product_image" baseColumnNames="variant_id,product_id"
+                                 referencedTableSchemaName="shop" referencedTableName="product_variant" referencedColumnNames="id,product_id"
+                                 constraintName="image_variant_product_foreign_key" onDelete="RESTRICT"/>
+
+        <createIndex schemaName="shop" tableName="product_image" indexName="image_product_sort_index">
+            <column name="product_id"/>
+            <column name="sort_order"/>
+        </createIndex>
+
+        <createIndex schemaName="shop" tableName="product_image" indexName="image_variant_index">
+            <column name="variant_id"/>
+            <column name="product_id"/>
+        </createIndex>
+
+        <sql><![CDATA[
+            ALTER TABLE shop."product_image"
+                ADD CONSTRAINT image_sort_not_negative CHECK ("sort_order" >= 0),
+                ADD CONSTRAINT image_alt_text_not_blank CHECK (length(trim("alt_text")) > 0),
+                ADD CONSTRAINT image_url_format CHECK (url ~ '^https?://[^[:space:]]+$');
+        ]]></sql>
+    </changeSet>
+</databaseChangeLog>

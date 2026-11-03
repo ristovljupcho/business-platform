@@ -4,14 +4,9 @@ import com.businessplatform.api.product.dto.CreateProductRequest;
 import com.businessplatform.api.product.dto.ProductResponse;
 import com.businessplatform.api.product.dto.UpdateProductRequest;
 import com.businessplatform.api.product.service.ProductService;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Positive;
-import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,10 +15,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/products")
@@ -40,11 +35,9 @@ public class ProductController {
     }
 
     @GetMapping
-    public Page<ProductResponse> findAll(
-            @RequestParam(defaultValue = "0") @PositiveOrZero int page,
-            @RequestParam(defaultValue = "20") @Positive @Max(100) int size) {
+    public List<ProductResponse> findAll() {
 
-        return productService.findAll(PageRequest.of(page, size, Sort.by("id")));
+        return productService.findAll();
     }
 
     @GetMapping("/{id}")

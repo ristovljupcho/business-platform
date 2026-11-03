@@ -36,8 +36,10 @@ public class Product extends AbstractEntity {
     @Column(columnDefinition = "text")
     private String description;
 
+    @Column(name = "category_id")
+    private Long categoryId;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private ProductStatus status = ProductStatus.DRAFT;
-
 }

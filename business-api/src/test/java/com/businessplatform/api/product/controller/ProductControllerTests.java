@@ -15,15 +15,17 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -43,7 +45,7 @@ class ProductControllerTests {
     @Test
     void returnsCreatedProductAndLocation() throws Exception {
         when(service.create(any())).thenReturn(new ProductResponse(
-                1L, "Nike shirt", "nike-shirt", null, ProductStatus.DRAFT, null, null, 0L));
+                1L, "Nike shirt", "nike-shirt", null, ProductStatus.DRAFT, null, null, 0L, null));
 
         mvc.perform(post("/api/products")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -53,6 +55,15 @@ class ProductControllerTests {
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", "/api/products/1"))
                 .andExpect(jsonPath("$.id").value(1));
+    }
+
+    @Test
+    void returnsPlainArrayForProductList() throws Exception {
+        when(service.findAll()).thenReturn(List.of());
+
+        mvc.perform(get("/api/products"))
+                .andExpect(status().isOk())
+                .andExpect(content().json("[]"));
     }
 
     @Test

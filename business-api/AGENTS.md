@@ -15,24 +15,30 @@
 
 ### Naming
 
-- Use `camelCase` consistently for naming:
-    - Files
+- Use `camelCase` for:
     - Variables
     - Functions and methods
     - Directories
     - Paths
-    - Project-defined identifiers
+    - Other project-defined identifiers, unless covered by the rules below
 
-- Avoid `snake_case`, `kebab-case`, and other naming styles unless required by the language, framework, library, operating system, or an external API.
+- Use `PascalCase` for class, interface, record, and enum names and their corresponding Java filenames.
 
-- When modifying existing code, follow established framework or project conventions if they conflict with the general `camelCase` rule.
+- Use `snake_case` for database schemas, tables, columns, indexes, constraints, and Liquibase filenames.
+
+- Use `UPPERCASE` for Markdown (`.md`) filenames.
+
+- Follow language, framework, library, operating system, or external API naming requirements when they conflict with these rules.
 
 - Keep names descriptive, concise, and consistent with the surrounding codebase.
 
 #### Examples
 
-- userService.java
-- userRepository.java
+- `UserService.java`
+- `UserRepository.java`
+- `product_variant`
+- `created_at`
+- `create_product_variant.xml`
 - getUserDetails()
 - currentUser
 - userProfile/

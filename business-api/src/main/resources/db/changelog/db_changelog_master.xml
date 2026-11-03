@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   objectQuotingStrategy="QUOTE_ALL_OBJECTS"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                       https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <include file="changes/create_shop_schema.xml" relativeToChangelogFile="true"/>
+    <include file="changes/create_category.xml" relativeToChangelogFile="true"/>
+    <include file="changes/create_product.xml" relativeToChangelogFile="true"/>
+    <include file="changes/create_product_variant.xml" relativeToChangelogFile="true"/>
+    <include file="changes/create_product_image.xml" relativeToChangelogFile="true"/>
+    <include file="changes/create_shop_order.xml" relativeToChangelogFile="true"/>
+    <include file="changes/create_order_item.xml" relativeToChangelogFile="true"/>
+    <include file="mock/mock_data.xml" relativeToChangelogFile="true"/>
+</databaseChangeLog>
