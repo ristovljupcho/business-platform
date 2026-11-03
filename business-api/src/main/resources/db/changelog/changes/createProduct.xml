@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   objectQuotingStrategy="QUOTE_ALL_OBJECTS"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                       https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="checkExistingProduct" author="businessPlatform" dbms="postgresql">
+        <preConditions onFail="HALT" onError="HALT" onFailMessage="An existing shop.product table must come from the original successful Flyway migration before Liquibase can adopt it.">
+            <or>
+                <not>
+                    <tableExists schemaName="shop" tableName="product" />
+                </not>
+                <and>
+                    <tableExists schemaName="shop" tableName="flyway_schema_history" />
+                    <sqlCheck expectedResult="1">
+                    SELECT count(*) FROM shop.flyway_schema_history
+                    WHERE version = '1' AND script = 'V1__createProduct.sql' AND success = true
+                </sqlCheck>
+                </and>
+            </or>
+        </preConditions>
+        <sql>SELECT 1;</sql>
+    </changeSet>
+    <changeSet id="createProduct" author="businessPlatform" dbms="postgresql">
+        <preConditions onFail="MARK_RAN" onError="HALT">
+            <not>
+                <tableExists schemaName="shop" tableName="product" />
+            </not>
+        </preConditions>
+        <createTable schemaName="shop" tableName="product">
+            <column name="id" type="BIGINT" autoIncrement="true" generationType="BY DEFAULT">
+                <constraints primaryKey="true" nullable="false" />
+            </column>
+            <column name="name" type="VARCHAR(200)">
+                <constraints nullable="false" />
+            </column>
+            <column name="slug" type="VARCHAR(200)">
+                <constraints nullable="false" unique="true" />
+            </column>
+            <column name="description" type="TEXT" />
+            <column name="status" type="VARCHAR(20)" defaultValue="DRAFT">
+                <constraints nullable="false" />
+            </column>
+            <column name="createdAt" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false" />
+            </column>
+            <column name="updatedAt" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false" />
+            </column>
+            <column name="version" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false" />
+            </column>
+        </createTable>
+        <!-- PostgreSQL checks use SQL because the community XML changes lack addCheckConstraint. -->
+        <sql>
+            ALTER TABLE shop.product
+                ADD CONSTRAINT productNameNotBlank CHECK (length(trim(name)) &gt; 0),
+                ADD CONSTRAINT productSlugFormat CHECK (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+                ADD CONSTRAINT productStatusValid CHECK (status IN ('DRAFT', 'ACTIVE', 'ARCHIVED'));
+        </sql>
+    </changeSet>
+</databaseChangeLog>
