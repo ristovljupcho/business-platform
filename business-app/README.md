@@ -1,0 +1,198 @@
+# Business app
+
+Next.js App Router, React, TypeScript, Tailwind CSS, TanStack Query, and Zod.
+MSW provides a stateful development API based on the sibling Spring API's DTOs.
+
+## Run locally
+
+Requires Node.js 22.12+ and npm (MSW 3 requires a newer Node version than Next.js).
+Node.js 24 was used during setup and is recorded in `.nvmrc`.
+
+```powershell
+cd business-app
+npm ci
+npm run dev
+```
+
+On Windows, stop `npm run dev` with Ctrl+C before running `npm ci` or changing
+dependencies. Next.js loads native CSS modules that Windows cannot replace while
+the server is running. An `EPERM unlink` on `lightningcss*.node` usually means the
+preview server (including one started by an agent) still holds that file open.
+
+Open http://localhost:3000. Development uses mocks by default, without Java,
+database access, or an `.env.local` file. The catalog workspace demonstrates
+loading, error, empty, and populated states through the actual HTTP client.
+
+## Fieldwork frontend
+
+The handmade jewellery storefront uses ivory, sand, olive, and clay tones, quiet
+serif headings, a light hero, and a simple four-column collection. The shared
+shell, product detail, bag, and checkout support light and dark themes.
+ReUI and shadcn components use the installed `radix-nova` style and Lucide icons.
+
+| Route                | Workflow                                                                                             |
+| -------------------- | ---------------------------------------------------------------------------------------------------- |
+| `/`                  | Active products, category navigation, ReUI filters, and price sorting                                |
+| `/products/[slug]`   | Images, size/color options, stock, quantity, and add to bag                                          |
+| `/cart`              | Persistent variant quantities, removal, availability checks, and subtotal                            |
+| `/checkout`          | DTO-validated delivery form, cash-on-delivery submission, and server-confirmed receipt               |
+| `/admin/orders`      | ReUI order grid, sorting, filters, pagination, and real order counts                                 |
+| `/admin/orders/[id]` | Delivery snapshots, notes, editable items, valid status/payment actions, cancellation, and archiving |
+
+UI components import `shopApi`, never mock fixtures. Only cart variant IDs and
+quantities are stored locally; delivery information and receipts are not saved to
+browser storage. New mock orders live for the current tab session and disappear
+on full reload. Existing seed orders are restored on reload.
+
+The mock database uses `src/mocks/jewellerySeed.ts` to adapt the generated API
+fixtures into a jewellery demo without changing the source API or sync output.
+Names, options, and order snapshots are consistent; prices and stock are samples.
+AI-generated concept photos in `public/images/jewellery-*.png` illustrate the
+demo collection and are labelled as samples. Real API image URLs take precedence.
+Replace the sample catalog and imagery with actual products before launch.
+
+The workspace has no authentication yet. Protect both admin routes and backend
+management endpoints before connecting it to a public production deployment.
+
+### ReUI references and previews
+
+The ReUI MCP is not connected in this environment, so discovery and installation
+used the documented shadcn CLI fallback. The official pages below include live
+component previews. Installed examples were read and adapted as reference code.
+
+- [Data Grid / dense layout example](https://reui.io/docs/components/radix/data-grid)
+- [Filters / custom-editor example](https://reui.io/docs/components/radix/filters)
+- [Frame](https://reui.io/docs/components/radix/frame)
+- [Badge](https://reui.io/docs/components/radix/badge)
+- [Alert](https://reui.io/docs/components/radix/alert)
+- shadcn previews: [Button](https://ui.shadcn.com/docs/components/button),
+  [Card](https://ui.shadcn.com/docs/components/card),
+  [Input](https://ui.shadcn.com/docs/components/input),
+  [Label](https://ui.shadcn.com/docs/components/label),
+  [Textarea](https://ui.shadcn.com/docs/components/textarea),
+  [Select](https://ui.shadcn.com/docs/components/select),
+  [Sheet](https://ui.shadcn.com/docs/components/sheet),
+  [Dialog](https://ui.shadcn.com/docs/components/dialog),
+  [Alert Dialog](https://ui.shadcn.com/docs/components/alert-dialog),
+  [Skeleton](https://ui.shadcn.com/docs/components/skeleton),
+  [Empty](https://ui.shadcn.com/docs/components/empty),
+  [Separator](https://ui.shadcn.com/docs/components/separator),
+  [Sonner](https://ui.shadcn.com/docs/components/sonner), and
+  [Tooltip](https://ui.shadcn.com/docs/components/tooltip).
+
+Registry-owned code under `components/ui`, `components/reui`, and
+`components/examples` remains unchanged and is excluded from application ESLint
+and formatting. It is included in TypeScript and build checks. This avoids
+rewriting ReUI internals to satisfy React Compiler lint rules when this app does
+not enable React Compiler. Custom code under `components/shop` is fully linted.
+
+## Develop against the contract
+
+- `src/lib/api/types.ts`: all 18 Java DTOs and four enums as TypeScript types.
+- `src/lib/api/schemas.ts`: generated Zod schemas for validation in forms and mocks.
+- `src/lib/api/client.ts`: typed list/get/create/update/delete methods for all five resources.
+- `src/mocks/seedData.ts`: generated fictional catalog and order fixtures.
+- `src/mocks/handlers.ts`: HTTP mocks with validation, 404s, uniqueness, references, and version conflicts.
+- `src/mocks/database.ts`: checkout snapshots, stock reconciliation, order transitions, cancellation, and archiving.
+- `src/app/providers.tsx`: waits for MSW before rendering data consumers, then provides TanStack Query.
+
+Components should import `shopApi` and DTO types; keep fixture imports in `src/mocks`.
+Use TanStack Query to load data and invalidate affected queries after mutations.
+Requests and responses have the same shape in mock and live modes. Lists are arrays
+ordered by ID, matching the current API; no pagination envelope is invented.
+
+```tsx
+import { useQuery } from "@tanstack/react-query";
+import { shopApi } from "@/lib/api/client";
+
+const products = useQuery({
+  queryKey: ["products"],
+  queryFn: shopApi.products.list,
+});
+```
+
+Copy the latest `version` into update requests and handle `ApiError.status === 409`
+by asking the user to reload. Reuse the same checkout key for retries of one
+checkout attempt; a duplicate receives 409, as in the API.
+
+Mock mutations persist in memory within the current tab and reset on full reload.
+They do not change the backend or local database. Initial fixtures include active,
+draft, sold-out, and inactive variants and placed, confirmed, completed, paid,
+and cancelled orders. Mock checkout uses MKD and zero shipping, matching backend
+defaults; the backend remains responsible for authoritative prices and totals.
+
+Browser mocks only intercept client-side requests. This initial workspace uses
+client-side queries. Add server-side API fetching when implementing public pages
+against the live API; browser MSW cannot intercept Server Component requests.
+
+## Sync after API changes
+
+From this directory, with the sibling `business-api` checkout available:
+
+```powershell
+npm run sync:api
+npm run check:api
+```
+
+The generator reads Java records, enums, and Bean Validation annotations, plus
+`business-api/src/main/resources/db/changelog/mock/mock_data.xml`. It resolves
+fixture foreign keys locally and nests order items into order responses.
+Generated files are committed so the frontend can run independently.
+
+The generator supports the types and annotation forms currently used in this API;
+it is not a general Java/OpenAPI compiler. Response nullability is explicitly
+listed in the generator because response records do not declare it. Review that
+list when adding response fields. Long IDs use JavaScript safe integers, money is
+represented as JSON numbers, and Instants remain ISO strings. Mocks approximate
+business behavior and cannot reproduce database locking or cross-tab concurrency.
+
+## Connect the real API
+
+Copy `.env.example` to `.env.local`, then configure:
+
+```dotenv
+NEXT_PUBLIC_API_MOCKING=disabled
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8080/api
+```
+
+Restart `npm run dev` after environment changes. No component or query changes are
+needed. The backend must permit the frontend origin and credentialed requests if
+hosted on another origin. The client includes cookies; adapt authentication and
+CSRF handling to the backend's eventual auth contract. Route protection and API
+authorization still need implementation.
+
+Production builds never start MSW. Set the live API URL at build time; `NEXT_PUBLIC_`
+variables are public and must never hold secrets. When removing mocks, delete
+`src/mocks`, the mock-startup branch in `providers.tsx`, and
+`public/mockServiceWorker.js`; remove MSW, its package configuration, and mock tests.
+Keep the typed client and generated DTOs/schemas. Decouple fixture generation from
+`sync:api` if retaining contract generation after removing fixtures.
+
+## Verification
+
+```powershell
+npm run check:api
+npm run typecheck
+npm run lint
+npm test
+npm run format:check
+npm run build
+```
+
+The tests exercise the same HTTP handlers and client used by the browser, including
+DTO fixture shapes, CRUD, conflicts, checkout, rollback on invalid stock, snapshot
+prices, cancellation, and paid-order restrictions.
+
+The clean install reports 21 advisories (19 moderate, 2 low) in ESLint and the
+shadcn registry CLI's dependency trees; no high or critical findings were reported.
+These are development dependencies. Avoid `npm audit fix --force`, which proposes
+incompatible downgrades. Revisit compatible tooling updates when available.
+
+## Official setup references
+
+- [Next.js installation](https://nextjs.org/docs/app/getting-started/installation)
+- [create-next-app CLI](https://nextjs.org/docs/app/api-reference/cli/create-next-app)
+- [Tailwind with Next.js](https://tailwindcss.com/docs/installation/framework-guides/nextjs)
+- [MSW browser integration](https://mswjs.io/guides/integrations/browser)
+- [MSW setupServer](https://mswjs.io/api/setup-server)
+- [TanStack Query](https://tanstack.com/query/latest/docs/framework/react/overview)
