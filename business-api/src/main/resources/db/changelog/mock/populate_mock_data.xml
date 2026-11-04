@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   logicalFilePath="db/changelog/mock/mock_data.xml"
                    objectQuotingStrategy="QUOTE_ALL_OBJECTS"
                    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
                        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
@@ -10,18 +11,18 @@
             <sqlCheck expectedResult="0">SELECT COUNT(*) FROM shop.category WHERE slug LIKE 'mock-%'</sqlCheck>
         </preConditions>
         <insert schemaName="shop" tableName="category">
-            <column name="name" value="Shirts"/>
-            <column name="slug" value="mock-shirts"/>
+            <column name="name" value="Bracelets"/>
+            <column name="slug" value="mock-bracelets"/>
         </insert>
 
         <insert schemaName="shop" tableName="category">
-            <column name="name" value="Outerwear"/>
-            <column name="slug" value="mock-outerwear"/>
+            <column name="name" value="Necklaces"/>
+            <column name="slug" value="mock-necklaces"/>
         </insert>
 
         <insert schemaName="shop" tableName="category">
-            <column name="name" value="Accessories and footwear"/>
-            <column name="slug" value="mock-accessories-footwear"/>
+            <column name="name" value="Earrings"/>
+            <column name="slug" value="mock-earrings"/>
         </insert>
     </changeSet>
 
@@ -30,43 +31,43 @@
             <sqlCheck expectedResult="0">SELECT COUNT(*) FROM shop.product WHERE slug LIKE 'mock-%'</sqlCheck>
         </preConditions>
         <insert schemaName="shop" tableName="product">
-            <column name="name" value="Nike shirt"/>
-            <column name="slug" value="mock-nike-shirt"/>
-            <column name="description" value="Demo cotton shirt with size and color options."/>
+            <column name="name" value="Glass bead bracelet"/>
+            <column name="slug" value="mock-glass-bead-bracelet"/>
+            <column name="description" value="Hand-strung glass bead bracelet with a durable stretch cord, made at home in small batches."/>
             <column name="status" value="ACTIVE"/>
-            <column name="category_id" valueComputed="(SELECT id FROM shop.&quot;category&quot; WHERE &quot;slug&quot; = 'mock-shirts')"/>
+            <column name="category_id" valueComputed="(SELECT id FROM shop.&quot;category&quot; WHERE &quot;slug&quot; = 'mock-bracelets')"/>
         </insert>
 
         <insert schemaName="shop" tableName="product">
-            <column name="name" value="Everyday hoodie"/>
-            <column name="slug" value="mock-everyday-hoodie"/>
-            <column name="description" value="Demo warm hoodie for everyday wear."/>
+            <column name="name" value="Wire-wrapped pendant necklace"/>
+            <column name="slug" value="mock-wire-wrapped-pendant"/>
+            <column name="description" value="Hand-shaped wire pendant with a polished stone on a delicate necklace chain."/>
             <column name="status" value="ACTIVE"/>
-            <column name="category_id" valueComputed="(SELECT id FROM shop.&quot;category&quot; WHERE &quot;slug&quot; = 'mock-outerwear')"/>
+            <column name="category_id" valueComputed="(SELECT id FROM shop.&quot;category&quot; WHERE &quot;slug&quot; = 'mock-necklaces')"/>
         </insert>
 
         <insert schemaName="shop" tableName="product">
-            <column name="name" value="Running shoes"/>
-            <column name="slug" value="mock-running-shoes"/>
-            <column name="description" value="Demo lightweight running shoes."/>
+            <column name="name" value="Freshwater pearl earrings"/>
+            <column name="slug" value="mock-freshwater-pearl-earrings"/>
+            <column name="description" value="Hand-assembled freshwater pearl drop earrings with sterling silver hooks."/>
             <column name="status" value="ACTIVE"/>
-            <column name="category_id" valueComputed="(SELECT id FROM shop.&quot;category&quot; WHERE &quot;slug&quot; = 'mock-accessories-footwear')"/>
+            <column name="category_id" valueComputed="(SELECT id FROM shop.&quot;category&quot; WHERE &quot;slug&quot; = 'mock-earrings')"/>
         </insert>
 
         <insert schemaName="shop" tableName="product">
-            <column name="name" value="Classic cap"/>
-            <column name="slug" value="mock-classic-cap"/>
-            <column name="description" value="Demo one-size cap with a single default variant."/>
+            <column name="name" value="Polymer clay stud earrings"/>
+            <column name="slug" value="mock-clay-stud-earrings"/>
+            <column name="description" value="Hand-sculpted terracotta polymer clay studs, baked and finished in a home studio."/>
             <column name="status" value="ACTIVE"/>
-            <column name="category_id" valueComputed="(SELECT id FROM shop.&quot;category&quot; WHERE &quot;slug&quot; = 'mock-accessories-footwear')"/>
+            <column name="category_id" valueComputed="(SELECT id FROM shop.&quot;category&quot; WHERE &quot;slug&quot; = 'mock-earrings')"/>
         </insert>
 
         <insert schemaName="shop" tableName="product">
-            <column name="name" value="Training shorts"/>
-            <column name="slug" value="mock-training-shorts"/>
-            <column name="description" value="Draft demo listing, unavailable at checkout."/>
+            <column name="name" value="Macrame friendship bracelet"/>
+            <column name="slug" value="mock-macrame-bracelet"/>
+            <column name="description" value="Hand-knotted navy cotton friendship bracelet. Draft design, unavailable at checkout."/>
             <column name="status" value="DRAFT"/>
-            <column name="category_id" valueComputed="(SELECT id FROM shop.&quot;category&quot; WHERE &quot;slug&quot; = 'mock-shirts')"/>
+            <column name="category_id" valueComputed="(SELECT id FROM shop.&quot;category&quot; WHERE &quot;slug&quot; = 'mock-bracelets')"/>
         </insert>
     </changeSet>
 
@@ -75,9 +76,9 @@
             <sqlCheck expectedResult="0">SELECT COUNT(*) FROM shop.product_variant WHERE sku LIKE 'MOCK-%'</sqlCheck>
         </preConditions>
         <insert schemaName="shop" tableName="product_variant">
-            <column name="product_id" valueComputed="(SELECT id FROM shop.&quot;product&quot; WHERE &quot;slug&quot; = 'mock-nike-shirt')"/>
-            <column name="sku" value="MOCK-TEE-S-GREEN"/>
-            <column name="size" value="S"/>
+            <column name="product_id" valueComputed="(SELECT id FROM shop.&quot;product&quot; WHERE &quot;slug&quot; = 'mock-glass-bead-bracelet')"/>
+            <column name="sku" value="MOCK-BEAD-16-GREEN"/>
+            <column name="size" value="16 cm"/>
             <column name="color" value="Green"/>
             <column name="price" valueNumeric="1200"/>
             <column name="stock_quantity" valueNumeric="8"/>
@@ -85,9 +86,9 @@
         </insert>
 
         <insert schemaName="shop" tableName="product_variant">
-            <column name="product_id" valueComputed="(SELECT id FROM shop.&quot;product&quot; WHERE &quot;slug&quot; = 'mock-nike-shirt')"/>
-            <column name="sku" value="MOCK-TEE-XL-BLUE"/>
-            <column name="size" value="XL"/>
+            <column name="product_id" valueComputed="(SELECT id FROM shop.&quot;product&quot; WHERE &quot;slug&quot; = 'mock-glass-bead-bracelet')"/>
+            <column name="sku" value="MOCK-BEAD-20-BLUE"/>
+            <column name="size" value="20 cm"/>
             <column name="color" value="Blue"/>
             <column name="price" valueNumeric="1200"/>
             <column name="stock_quantity" valueNumeric="7"/>
@@ -95,9 +96,9 @@
         </insert>
 
         <insert schemaName="shop" tableName="product_variant">
-            <column name="product_id" valueComputed="(SELECT id FROM shop.&quot;product&quot; WHERE &quot;slug&quot; = 'mock-nike-shirt')"/>
-            <column name="sku" value="MOCK-TEE-M-BLACK"/>
-            <column name="size" value="M"/>
+            <column name="product_id" valueComputed="(SELECT id FROM shop.&quot;product&quot; WHERE &quot;slug&quot; = 'mock-glass-bead-bracelet')"/>
+            <column name="sku" value="MOCK-BEAD-18-BLACK"/>
+            <column name="size" value="18 cm"/>
             <column name="color" value="Black"/>
             <column name="price" valueNumeric="1200"/>
             <column name="stock_quantity" valueNumeric="0"/>
@@ -105,19 +106,19 @@
         </insert>
 
         <insert schemaName="shop" tableName="product_variant">
-            <column name="product_id" valueComputed="(SELECT id FROM shop.&quot;product&quot; WHERE &quot;slug&quot; = 'mock-everyday-hoodie')"/>
-            <column name="sku" value="MOCK-HOODIE-M-GRAY"/>
-            <column name="size" value="M"/>
-            <column name="color" value="Gray"/>
+            <column name="product_id" valueComputed="(SELECT id FROM shop.&quot;product&quot; WHERE &quot;slug&quot; = 'mock-wire-wrapped-pendant')"/>
+            <column name="sku" value="MOCK-PENDANT-45-SILVER"/>
+            <column name="size" value="45 cm"/>
+            <column name="color" value="Silver"/>
             <column name="price" valueNumeric="2400"/>
             <column name="stock_quantity" valueNumeric="5"/>
             <column name="active" valueBoolean="true"/>
         </insert>
 
         <insert schemaName="shop" tableName="product_variant">
-            <column name="product_id" valueComputed="(SELECT id FROM shop.&quot;product&quot; WHERE &quot;slug&quot; = 'mock-everyday-hoodie')"/>
-            <column name="sku" value="MOCK-HOODIE-L-BLACK"/>
-            <column name="size" value="L"/>
+            <column name="product_id" valueComputed="(SELECT id FROM shop.&quot;product&quot; WHERE &quot;slug&quot; = 'mock-wire-wrapped-pendant')"/>
+            <column name="sku" value="MOCK-PENDANT-50-BLACK"/>
+            <column name="size" value="50 cm"/>
             <column name="color" value="Black"/>
             <column name="price" valueNumeric="2500"/>
             <column name="stock_quantity" valueNumeric="4"/>
@@ -125,9 +126,9 @@
         </insert>
 
         <insert schemaName="shop" tableName="product_variant">
-            <column name="product_id" valueComputed="(SELECT id FROM shop.&quot;product&quot; WHERE &quot;slug&quot; = 'mock-running-shoes')"/>
-            <column name="sku" value="MOCK-SHOES-42-WHITE"/>
-            <column name="size" value="42"/>
+            <column name="product_id" valueComputed="(SELECT id FROM shop.&quot;product&quot; WHERE &quot;slug&quot; = 'mock-freshwater-pearl-earrings')"/>
+            <column name="sku" value="MOCK-PEARL-30-WHITE"/>
+            <column name="size" value="30 mm"/>
             <column name="color" value="White"/>
             <column name="price" valueNumeric="4200"/>
             <column name="stock_quantity" valueNumeric="3"/>
@@ -135,9 +136,9 @@
         </insert>
 
         <insert schemaName="shop" tableName="product_variant">
-            <column name="product_id" valueComputed="(SELECT id FROM shop.&quot;product&quot; WHERE &quot;slug&quot; = 'mock-running-shoes')"/>
-            <column name="sku" value="MOCK-SHOES-43-BLACK"/>
-            <column name="size" value="43"/>
+            <column name="product_id" valueComputed="(SELECT id FROM shop.&quot;product&quot; WHERE &quot;slug&quot; = 'mock-freshwater-pearl-earrings')"/>
+            <column name="sku" value="MOCK-PEARL-40-BLACK"/>
+            <column name="size" value="40 mm"/>
             <column name="color" value="Black"/>
             <column name="price" valueNumeric="4200"/>
             <column name="stock_quantity" valueNumeric="0"/>
@@ -145,8 +146,8 @@
         </insert>
 
         <insert schemaName="shop" tableName="product_variant">
-            <column name="product_id" valueComputed="(SELECT id FROM shop.&quot;product&quot; WHERE &quot;slug&quot; = 'mock-classic-cap')"/>
-            <column name="sku" value="MOCK-CAP-DEFAULT"/>
+            <column name="product_id" valueComputed="(SELECT id FROM shop.&quot;product&quot; WHERE &quot;slug&quot; = 'mock-clay-stud-earrings')"/>
+            <column name="sku" value="MOCK-CLAY-STUD-DEFAULT"/>
             <column name="size" value=""/>
             <column name="color" value=""/>
             <column name="price" valueNumeric="600"/>
@@ -155,9 +156,9 @@
         </insert>
 
         <insert schemaName="shop" tableName="product_variant">
-            <column name="product_id" valueComputed="(SELECT id FROM shop.&quot;product&quot; WHERE &quot;slug&quot; = 'mock-training-shorts')"/>
-            <column name="sku" value="MOCK-SHORTS-M-NAVY"/>
-            <column name="size" value="M"/>
+            <column name="product_id" valueComputed="(SELECT id FROM shop.&quot;product&quot; WHERE &quot;slug&quot; = 'mock-macrame-bracelet')"/>
+            <column name="sku" value="MOCK-MACRAME-18-NAVY"/>
+            <column name="size" value="18 cm"/>
             <column name="color" value="Navy"/>
             <column name="price" valueNumeric="900"/>
             <column name="stock_quantity" valueNumeric="10"/>
@@ -170,47 +171,47 @@
             <sqlCheck expectedResult="0">SELECT COUNT(*) FROM shop.product_image WHERE product_id IN (SELECT id FROM shop.product WHERE slug LIKE 'mock-%')</sqlCheck>
         </preConditions>
         <insert schemaName="shop" tableName="product_image">
-            <column name="product_id" valueComputed="(SELECT id FROM shop.&quot;product&quot; WHERE &quot;slug&quot; = 'mock-nike-shirt')"/>
-            <column name="url" value="https://placehold.co/800x1000?text=Nike%20shirt"/>
-            <column name="alt_text" value="Nike shirt"/>
+            <column name="product_id" valueComputed="(SELECT id FROM shop.&quot;product&quot; WHERE &quot;slug&quot; = 'mock-glass-bead-bracelet')"/>
+            <column name="url" value="https://placehold.co/800x1000?text=Glass%20bead%20bracelet"/>
+            <column name="alt_text" value="Glass bead bracelet"/>
             <column name="sort_order" valueNumeric="0"/>
         </insert>
 
         <insert schemaName="shop" tableName="product_image">
-            <column name="product_id" valueComputed="(SELECT id FROM shop.&quot;product&quot; WHERE &quot;slug&quot; = 'mock-nike-shirt')"/>
-            <column name="variant_id" valueComputed="(SELECT id FROM shop.&quot;product_variant&quot; WHERE &quot;sku&quot; = 'MOCK-TEE-XL-BLUE')"/>
-            <column name="url" value="https://placehold.co/800x1000?text=Blue%20Nike%20shirt"/>
-            <column name="alt_text" value="Blue Nike shirt"/>
+            <column name="product_id" valueComputed="(SELECT id FROM shop.&quot;product&quot; WHERE &quot;slug&quot; = 'mock-glass-bead-bracelet')"/>
+            <column name="variant_id" valueComputed="(SELECT id FROM shop.&quot;product_variant&quot; WHERE &quot;sku&quot; = 'MOCK-BEAD-20-BLUE')"/>
+            <column name="url" value="https://placehold.co/800x1000?text=Blue%20Glass%20bead%20bracelet"/>
+            <column name="alt_text" value="Blue Glass bead bracelet"/>
             <column name="sort_order" valueNumeric="1"/>
         </insert>
 
         <insert schemaName="shop" tableName="product_image">
-            <column name="product_id" valueComputed="(SELECT id FROM shop.&quot;product&quot; WHERE &quot;slug&quot; = 'mock-everyday-hoodie')"/>
-            <column name="variant_id" valueComputed="(SELECT id FROM shop.&quot;product_variant&quot; WHERE &quot;sku&quot; = 'MOCK-HOODIE-M-GRAY')"/>
-            <column name="url" value="https://placehold.co/800x1000?text=Gray%20hoodie"/>
-            <column name="alt_text" value="Gray hoodie"/>
+            <column name="product_id" valueComputed="(SELECT id FROM shop.&quot;product&quot; WHERE &quot;slug&quot; = 'mock-wire-wrapped-pendant')"/>
+            <column name="variant_id" valueComputed="(SELECT id FROM shop.&quot;product_variant&quot; WHERE &quot;sku&quot; = 'MOCK-PENDANT-45-SILVER')"/>
+            <column name="url" value="https://placehold.co/800x1000?text=Silver%20wire-wrapped%20pendant"/>
+            <column name="alt_text" value="Silver wire-wrapped pendant necklace"/>
             <column name="sort_order" valueNumeric="0"/>
         </insert>
 
         <insert schemaName="shop" tableName="product_image">
-            <column name="product_id" valueComputed="(SELECT id FROM shop.&quot;product&quot; WHERE &quot;slug&quot; = 'mock-running-shoes')"/>
-            <column name="variant_id" valueComputed="(SELECT id FROM shop.&quot;product_variant&quot; WHERE &quot;sku&quot; = 'MOCK-SHOES-42-WHITE')"/>
-            <column name="url" value="https://placehold.co/800x1000?text=White%20running%20shoes"/>
-            <column name="alt_text" value="White running shoes"/>
+            <column name="product_id" valueComputed="(SELECT id FROM shop.&quot;product&quot; WHERE &quot;slug&quot; = 'mock-freshwater-pearl-earrings')"/>
+            <column name="variant_id" valueComputed="(SELECT id FROM shop.&quot;product_variant&quot; WHERE &quot;sku&quot; = 'MOCK-PEARL-30-WHITE')"/>
+            <column name="url" value="https://placehold.co/800x1000?text=White%20freshwater%20pearl%20earrings"/>
+            <column name="alt_text" value="White freshwater pearl earrings"/>
             <column name="sort_order" valueNumeric="0"/>
         </insert>
 
         <insert schemaName="shop" tableName="product_image">
-            <column name="product_id" valueComputed="(SELECT id FROM shop.&quot;product&quot; WHERE &quot;slug&quot; = 'mock-classic-cap')"/>
-            <column name="url" value="https://placehold.co/800x1000?text=Classic%20cap"/>
-            <column name="alt_text" value="Classic cap"/>
+            <column name="product_id" valueComputed="(SELECT id FROM shop.&quot;product&quot; WHERE &quot;slug&quot; = 'mock-clay-stud-earrings')"/>
+            <column name="url" value="https://placehold.co/800x1000?text=Polymer%20clay%20stud%20earrings"/>
+            <column name="alt_text" value="Polymer clay stud earrings"/>
             <column name="sort_order" valueNumeric="0"/>
         </insert>
 
         <insert schemaName="shop" tableName="product_image">
-            <column name="product_id" valueComputed="(SELECT id FROM shop.&quot;product&quot; WHERE &quot;slug&quot; = 'mock-training-shorts')"/>
-            <column name="url" value="https://placehold.co/800x1000?text=Training%20shorts"/>
-            <column name="alt_text" value="Training shorts"/>
+            <column name="product_id" valueComputed="(SELECT id FROM shop.&quot;product&quot; WHERE &quot;slug&quot; = 'mock-macrame-bracelet')"/>
+            <column name="url" value="https://placehold.co/800x1000?text=Macrame%20friendship%20bracelet"/>
+            <column name="alt_text" value="Macrame friendship bracelet"/>
             <column name="sort_order" valueNumeric="0"/>
         </insert>
     </changeSet>
@@ -331,10 +332,10 @@
         </preConditions>
         <insert schemaName="shop" tableName="order_item">
             <column name="order_id" valueComputed="(SELECT id FROM shop.&quot;shop_order&quot; WHERE &quot;order_number&quot; = 'MOCK-1001')"/>
-            <column name="variant_id" valueComputed="(SELECT id FROM shop.&quot;product_variant&quot; WHERE &quot;sku&quot; = 'MOCK-TEE-XL-BLUE')"/>
-            <column name="product_name" value="Nike shirt"/>
-            <column name="variant_description" value="XL / Blue"/>
-            <column name="sku" value="MOCK-TEE-XL-BLUE"/>
+            <column name="variant_id" valueComputed="(SELECT id FROM shop.&quot;product_variant&quot; WHERE &quot;sku&quot; = 'MOCK-BEAD-20-BLUE')"/>
+            <column name="product_name" value="Glass bead bracelet"/>
+            <column name="variant_description" value="20 cm / Blue"/>
+            <column name="sku" value="MOCK-BEAD-20-BLUE"/>
             <column name="unit_price" valueNumeric="1200"/>
             <column name="quantity" valueNumeric="1"/>
             <column name="line_total" valueNumeric="1200"/>
@@ -342,10 +343,10 @@
 
         <insert schemaName="shop" tableName="order_item">
             <column name="order_id" valueComputed="(SELECT id FROM shop.&quot;shop_order&quot; WHERE &quot;order_number&quot; = 'MOCK-1001')"/>
-            <column name="variant_id" valueComputed="(SELECT id FROM shop.&quot;product_variant&quot; WHERE &quot;sku&quot; = 'MOCK-HOODIE-L-BLACK')"/>
-            <column name="product_name" value="Everyday hoodie"/>
-            <column name="variant_description" value="L / Black"/>
-            <column name="sku" value="MOCK-HOODIE-L-BLACK"/>
+            <column name="variant_id" valueComputed="(SELECT id FROM shop.&quot;product_variant&quot; WHERE &quot;sku&quot; = 'MOCK-PENDANT-50-BLACK')"/>
+            <column name="product_name" value="Wire-wrapped pendant necklace"/>
+            <column name="variant_description" value="50 cm / Black"/>
+            <column name="sku" value="MOCK-PENDANT-50-BLACK"/>
             <column name="unit_price" valueNumeric="2500"/>
             <column name="quantity" valueNumeric="1"/>
             <column name="line_total" valueNumeric="2500"/>
@@ -353,10 +354,10 @@
 
         <insert schemaName="shop" tableName="order_item">
             <column name="order_id" valueComputed="(SELECT id FROM shop.&quot;shop_order&quot; WHERE &quot;order_number&quot; = 'MOCK-1002')"/>
-            <column name="variant_id" valueComputed="(SELECT id FROM shop.&quot;product_variant&quot; WHERE &quot;sku&quot; = 'MOCK-HOODIE-M-GRAY')"/>
-            <column name="product_name" value="Everyday hoodie"/>
-            <column name="variant_description" value="M / Gray"/>
-            <column name="sku" value="MOCK-HOODIE-M-GRAY"/>
+            <column name="variant_id" valueComputed="(SELECT id FROM shop.&quot;product_variant&quot; WHERE &quot;sku&quot; = 'MOCK-PENDANT-45-SILVER')"/>
+            <column name="product_name" value="Wire-wrapped pendant necklace"/>
+            <column name="variant_description" value="45 cm / Silver"/>
+            <column name="sku" value="MOCK-PENDANT-45-SILVER"/>
             <column name="unit_price" valueNumeric="2400"/>
             <column name="quantity" valueNumeric="1"/>
             <column name="line_total" valueNumeric="2400"/>
@@ -364,10 +365,10 @@
 
         <insert schemaName="shop" tableName="order_item">
             <column name="order_id" valueComputed="(SELECT id FROM shop.&quot;shop_order&quot; WHERE &quot;order_number&quot; = 'MOCK-1003')"/>
-            <column name="variant_id" valueComputed="(SELECT id FROM shop.&quot;product_variant&quot; WHERE &quot;sku&quot; = 'MOCK-TEE-S-GREEN')"/>
-            <column name="product_name" value="Nike shirt"/>
-            <column name="variant_description" value="S / Green"/>
-            <column name="sku" value="MOCK-TEE-S-GREEN"/>
+            <column name="variant_id" valueComputed="(SELECT id FROM shop.&quot;product_variant&quot; WHERE &quot;sku&quot; = 'MOCK-BEAD-16-GREEN')"/>
+            <column name="product_name" value="Glass bead bracelet"/>
+            <column name="variant_description" value="16 cm / Green"/>
+            <column name="sku" value="MOCK-BEAD-16-GREEN"/>
             <column name="unit_price" valueNumeric="1200"/>
             <column name="quantity" valueNumeric="2"/>
             <column name="line_total" valueNumeric="2400"/>
@@ -375,10 +376,10 @@
 
         <insert schemaName="shop" tableName="order_item">
             <column name="order_id" valueComputed="(SELECT id FROM shop.&quot;shop_order&quot; WHERE &quot;order_number&quot; = 'MOCK-1004')"/>
-            <column name="variant_id" valueComputed="(SELECT id FROM shop.&quot;product_variant&quot; WHERE &quot;sku&quot; = 'MOCK-SHOES-42-WHITE')"/>
-            <column name="product_name" value="Running shoes"/>
-            <column name="variant_description" value="42 / White"/>
-            <column name="sku" value="MOCK-SHOES-42-WHITE"/>
+            <column name="variant_id" valueComputed="(SELECT id FROM shop.&quot;product_variant&quot; WHERE &quot;sku&quot; = 'MOCK-PEARL-30-WHITE')"/>
+            <column name="product_name" value="Freshwater pearl earrings"/>
+            <column name="variant_description" value="30 mm / White"/>
+            <column name="sku" value="MOCK-PEARL-30-WHITE"/>
             <column name="unit_price" valueNumeric="4200"/>
             <column name="quantity" valueNumeric="1"/>
             <column name="line_total" valueNumeric="4200"/>
@@ -386,10 +387,10 @@
 
         <insert schemaName="shop" tableName="order_item">
             <column name="order_id" valueComputed="(SELECT id FROM shop.&quot;shop_order&quot; WHERE &quot;order_number&quot; = 'MOCK-1005')"/>
-            <column name="variant_id" valueComputed="(SELECT id FROM shop.&quot;product_variant&quot; WHERE &quot;sku&quot; = 'MOCK-CAP-DEFAULT')"/>
-            <column name="product_name" value="Classic cap"/>
+            <column name="variant_id" valueComputed="(SELECT id FROM shop.&quot;product_variant&quot; WHERE &quot;sku&quot; = 'MOCK-CLAY-STUD-DEFAULT')"/>
+            <column name="product_name" value="Polymer clay stud earrings"/>
             <column name="variant_description" value=" / "/>
-            <column name="sku" value="MOCK-CAP-DEFAULT"/>
+            <column name="sku" value="MOCK-CLAY-STUD-DEFAULT"/>
             <column name="unit_price" valueNumeric="600"/>
             <column name="quantity" valueNumeric="2"/>
             <column name="line_total" valueNumeric="1200"/>

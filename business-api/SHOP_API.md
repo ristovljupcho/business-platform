@@ -147,9 +147,11 @@ test execution, and live database migrations require a separate run per AGENTS.m
 ## Mock data
 
 Add `LIQUIBASE_CONTEXTS=mock` to `.env`, then start the API against a development
-database. `db/changelog/mock/mock_data.xml` is the only mock data file. Remove the
+database. `db/changelog/mock/populate_mock_data.xml` is the only mock data file. Remove the
 setting afterward if desired; restarting does not insert duplicate mock datasets.
 
+The handmade jewelry seed includes glass bead bracelets, wire-wrapped pendant necklaces,
+freshwater pearl earrings, polymer clay studs, and macrame friendship bracelets.
 The seed uses the configured `SHOP_CURRENCY` and contains 3 categories, 5 products,
 9 variants, 6 placeholder images, 5 fictional orders, and 6 order items. It includes
 draft and sold-out products and placed, confirmed, completed, paid, and cancelled

@@ -38,7 +38,7 @@ class ShopChangelogTests {
 
     @Test
     void singleMockFileRequiresContextAndSkipsExistingMockDatasets() throws Exception {
-        Document document = read("mock/mock_data.xml");
+        Document document = read("mock/populate_mock_data.xml");
         var changeSets = document.getElementsByTagName("changeSet");
 
         assertThat(changeSets.getLength()).isEqualTo(6);

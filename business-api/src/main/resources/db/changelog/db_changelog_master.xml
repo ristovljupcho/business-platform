@@ -11,5 +11,5 @@
     <include file="changes/create_product_image.xml" relativeToChangelogFile="true"/>
     <include file="changes/create_shop_order.xml" relativeToChangelogFile="true"/>
     <include file="changes/create_order_item.xml" relativeToChangelogFile="true"/>
-    <include file="mock/mock_data.xml" relativeToChangelogFile="true"/>
+    <include file="mock/populate_mock_data.xml" relativeToChangelogFile="true"/>
 </databaseChangeLog>
