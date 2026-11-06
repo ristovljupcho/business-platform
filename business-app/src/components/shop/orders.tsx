@@ -20,14 +20,7 @@ import { DataGridTable } from "@/components/reui/data-grid/data-grid-table";
 import { DataGridScrollArea } from "@/components/reui/data-grid/data-grid-scroll-area";
 import { DataGridPagination } from "@/components/reui/data-grid/data-grid-pagination";
 import { DataGridColumnHeader } from "@/components/reui/data-grid/data-grid-column-header";
-import {
-  Frame,
-  FrameHeader,
-  FrameTitle,
-  FrameDescription,
-  FramePanel,
-  FrameFooter,
-} from "@/components/reui/frame";
+import { Frame, FramePanel, FrameFooter } from "@/components/reui/frame";
 import { LocalizedFilters as Filters } from "./localized-filters";
 import { macedonianGridI18n } from "@/lib/i18n/reui";
 import { createFilterQuery } from "@/components/reui/filters/filters-query";
@@ -202,13 +195,12 @@ export function Orders() {
     onSortingChange: setSorting,
   });
   return (
-    <div className="site-container flex min-w-0 flex-col gap-8 py-10">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-col gap-2">
-          <p className="section-label text-muted-foreground">
-            {t("Behind the counter")}
-          </p>
-          <h1 className="page-heading">{t("Order workspace")}</h1>
+    <div className="site-container flex min-w-0 flex-col gap-6 py-8">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col gap-0.5">
+          <h1 className="text-2xl font-semibold tracking-tight">
+            {t("Orders")}
+          </h1>
         </div>
         <Button
           type="button"
@@ -252,12 +244,6 @@ export function Orders() {
         ))}
       </div>
       <Frame spacing="default" className="min-w-0">
-        <FrameHeader>
-          <FrameTitle>{t("Order book")}</FrameTitle>
-          <FrameDescription>
-            {t("Review, confirm, and fulfill your orders.")}
-          </FrameDescription>
-        </FrameHeader>
         <FramePanel>
           <Filters
             fields={fields}

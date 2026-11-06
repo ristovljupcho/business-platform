@@ -187,6 +187,16 @@ Translations live in `src/lib/i18n/messages.ts`. Known demo product content is
 translated there too; new API content keeps its original text until a translation
 is supplied. Customer input and API identifiers are never translated.
 
+## Administration
+
+Open `/admin` directly. The left-side navigation provides Orders, Products, and
+Categories; the storefront has no admin links. Product and category records can
+be created, edited, searched, and deleted with confirmation. Each product's
+**Options & images** page manages SKUs, prices, stock, sizes, colors, and image
+URLs. New products default to drafts; add an active option with stock and a price
+before making a product active. Updates use the API's version field to detect
+conflicting edits and refresh catalog data after saving.
+
 ## Verification
 
 ```powershell

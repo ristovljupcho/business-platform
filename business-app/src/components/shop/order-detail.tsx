@@ -164,9 +164,6 @@ function OrderEditor({ order }: { order: ShopOrderResponse }) {
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-2">
-          <p className="section-label text-muted-foreground">
-            {t("Order details")}
-          </p>
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="page-heading">
               {t("Order #")}
@@ -524,7 +521,7 @@ function OrderEditor({ order }: { order: ShopOrderResponse }) {
                 ? t("Archive this order?")
                 : t("Cancel this order?")}
             </AlertDialogTitle>
-            <AlertDialogDescription>
+            <AlertDialogDescription className="sr-only">
               {confirm === "archive"
                 ? t(
                     "The order will leave the order book. Eligible unpaid items will be cancelled and their stock restored. History remains in the API.",

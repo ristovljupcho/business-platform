@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { useTheme } from "next-themes";
-import { ArrowUpRight, Menu, Moon, ShoppingBag, Sun } from "lucide-react";
+import { Menu, Moon, ShoppingBag, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -18,11 +18,43 @@ import {
 } from "@/components/ui/sheet";
 import { useCart } from "./cart-provider";
 import { LanguageSelector } from "./language-selector";
+import { AdminNavigation } from "@/components/admin/navigation";
 
 export function ShopShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const { t } = useI18n();
 
-  const pathname = usePathname();
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    return (
+      <div className="flex min-h-screen flex-col">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-background focus:p-4"
+        >
+          {t("Skip to content")}
+        </a>
+        <header className="border-b bg-background">
+          <div className="site-container flex min-h-16 items-center justify-between gap-4">
+            <p className="text-xl font-medium tracking-tight">Fieldwork</p>
+            <LanguageSelector />
+          </div>
+        </header>
+        <div className="flex flex-1 flex-col lg:flex-row">
+          <AdminNavigation />
+          <main id="main-content" className="min-w-0 flex-1">
+            {children}
+          </main>
+        </div>
+      </div>
+    );
+  }
+
+  return <StorefrontShell>{children}</StorefrontShell>;
+}
+
+function StorefrontShell({ children }: { children: React.ReactNode }) {
+  const { t } = useI18n();
+
   const { items } = useCart();
   const { resolvedTheme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
@@ -30,7 +62,6 @@ export function ShopShell({ children }: { children: React.ReactNode }) {
   const links = [
     { href: "/#collection", label: "Shop" },
     { href: "/#our-way", label: "Our story" },
-    { href: "/admin/orders", label: "Workspace" },
   ];
   return (
     <div className="flex min-h-screen flex-col">
@@ -54,16 +85,7 @@ export function ShopShell({ children }: { children: React.ReactNode }) {
             className="hidden items-center gap-6 text-sm md:flex"
           >
             {links.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                aria-current={
-                  pathname.startsWith("/admin") && link.href === "/admin/orders"
-                    ? "page"
-                    : undefined
-                }
-                className="nav-link"
-              >
+              <Link key={link.href} href={link.href} className="nav-link">
                 {t(link.label)}
               </Link>
             ))}
@@ -175,13 +197,6 @@ export function ShopShell({ children }: { children: React.ReactNode }) {
                 {t("Good to know")}
               </p>
               <p>{t("Pay on delivery")}</p>
-              <Link
-                href="/admin/orders"
-                className="flex items-center gap-1 hover:underline"
-              >
-                {t("Order workspace")}{" "}
-                <ArrowUpRight className="size-4" aria-hidden="true" />
-              </Link>
             </div>
           </div>
           <Link
