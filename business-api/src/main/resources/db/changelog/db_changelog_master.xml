@@ -5,11 +5,13 @@
                    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
                        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
     <include file="changes/create_shop_schema.xml" relativeToChangelogFile="true"/>
+    <include file="changes/create_app_user.xml" relativeToChangelogFile="true"/>
     <include file="changes/create_category.xml" relativeToChangelogFile="true"/>
     <include file="changes/create_product.xml" relativeToChangelogFile="true"/>
     <include file="changes/create_product_variant.xml" relativeToChangelogFile="true"/>
     <include file="changes/create_product_image.xml" relativeToChangelogFile="true"/>
     <include file="changes/create_shop_order.xml" relativeToChangelogFile="true"/>
     <include file="changes/create_order_item.xml" relativeToChangelogFile="true"/>
+    <include file="changes/add_shop_order_user.xml" relativeToChangelogFile="true"/>
     <include file="mock/populate_mock_data.xml" relativeToChangelogFile="true"/>
 </databaseChangeLog>

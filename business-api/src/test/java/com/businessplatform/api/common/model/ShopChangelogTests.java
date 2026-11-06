@@ -13,7 +13,7 @@ class ShopChangelogTests {
 
     @Test
     void currentCreationFilesRecheckMissingTablesOnEveryStartup() throws Exception {
-        for (String table : List.of("category", "product", "product_variant", "product_image", "shop_order", "order_item")) {
+        for (String table : List.of("app_user", "category", "product", "product_variant", "product_image", "shop_order", "order_item")) {
             Document document = read("changes/create_" + table + ".xml");
             Element changeSet = (Element) document.getElementsByTagName("changeSet").item(0);
             Element guard = (Element) document.getElementsByTagName("preConditions").item(0);
@@ -54,6 +54,25 @@ class ShopChangelogTests {
             assertThat(count.getAttribute("expectedResult")).isEqualTo("0");
             assertThat(count.getTextContent()).contains("SELECT COUNT(*) FROM shop.");
         }
+    }
+
+    @Test
+    void usersDefaultToUserAndRestrictRolesAndDuplicateEmails() throws Exception {
+        Document document = read("changes/create_app_user.xml");
+        var columns = document.getElementsByTagName("column");
+        Element role = null;
+        for (int index = 0; index < columns.getLength(); index++) {
+            Element column = (Element) columns.item(index);
+            if (column.getAttribute("name").equals("role")) {
+                role = column;
+            }
+        }
+
+        assertThat(role).isNotNull();
+        assertThat(role.getAttribute("defaultValue")).isEqualTo("USER");
+        assertThat(document.getElementsByTagName("sql").item(0).getTextContent())
+                .contains("CHECK (role IN ('ADMIN', 'USER'))")
+                .contains("CREATE UNIQUE INDEX app_user_email_unique ON shop.app_user (lower(trim(email)))");
     }
 
     private Document read(String file) throws Exception {

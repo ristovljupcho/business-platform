@@ -14,7 +14,7 @@ public record CreateShopOrderRequest(
         @NotBlank @Size(max = 100) String checkoutKey,
         @NotBlank @Size(max = 200) String recipientName,
         @NotBlank @Size(max = 50) String phone,
-        @Email @Size(max = 254) String email,
+        @NotBlank @Email @Size(max = 254) String email,
         @NotBlank @Size(max = 300) String addressLine1,
         @Size(max = 300) String addressLine2,
         @NotBlank @Size(max = 100) String city,

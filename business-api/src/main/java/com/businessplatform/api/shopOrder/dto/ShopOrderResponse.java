@@ -10,6 +10,7 @@ import java.util.List;
 
 public record ShopOrderResponse(
         Long id,
+        Long userId,
         String orderNumber,
         String checkoutKey,
         OrderStatus status,

@@ -239,7 +239,7 @@ class ShopOrderServiceTests {
 
     private CreateShopOrderRequest request(List<OrderItemRequest> items) {
 
-        return new CreateShopOrderRequest("checkout-1", "Customer", "+38970000000", null,
+        return new CreateShopOrderRequest("checkout-1", "Customer", "+38970000000", "guest@example.com",
                 "Street 1", null, "Skopje", "1000", "MK", null, items);
     }
 

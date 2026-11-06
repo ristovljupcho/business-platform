@@ -25,6 +25,7 @@ public interface ShopOrderMapper {
     @Mapping(target = "notes", source = "notes")
     ShopOrder toEntity(CreateShopOrderRequest request);
 
+    @Mapping(target = "userId", source = "user.id")
     ShopOrderResponse toResponse(ShopOrder order);
 
     OrderItemResponse toResponse(OrderItem item);

@@ -89,6 +89,13 @@ POST `/api/shopOrders`:
 ```
 
 Checkout keys are unique; reusing one returns 409 and cannot create a second order.
+New checkout requests require a valid, non-blank email. Orders expose a nullable
+`userId`: `null` means guest checkout; a non-null value references `shop.app_user`.
+The checkout request does not accept a user ID. All current checkouts remain guest
+orders until authentication is implemented; authenticated ownership must then be
+assigned by the server. The order email is a snapshot, independent of user profiles.
+Existing orders may retain their original missing email and remain readable.
+
 Duplicate variants in a request are rejected; increase their quantity instead.
 Prices, product names, SKU, options, currency, shipping fee, and the delivery address
 are saved as snapshots. The server calculates totals and deducts stock transactionally.
@@ -133,7 +140,9 @@ All entities inherit audit fields and optimistic locking from `AbstractEntity`.
 Creation changesets use `runAlways`, `runOnChange`, and a table-existence precondition.
 On startup, missing tables are created and existing tables are skipped. When changing
 a structure, edit that table's creation file and manually drop the table before
-restarting the API. Existing tables are never altered automatically.
+restarting the API. The order-user link is an additive exception:
+`add_shop_order_user.xml` adds the nullable foreign key and index to existing
+orders without deleting data, and also runs after fresh table creation.
 
 Drop dependent tables together when foreign keys require it. Dropping a referenced
 table with CASCADE can remove constraints from surviving tables; their creation files
@@ -143,6 +152,17 @@ The changelogs were validated with Liquibase offline, and PostgreSQL SQL was gen
 for review. Unit/controller tests cover catalog boundaries, order validation, snapshots,
 stock arithmetic, cancellations, edits, and payment/status rules. Application compilation,
 test execution, and live database migrations require a separate run per AGENTS.md.
+
+## Users
+
+`shop.app_user` stores a user's name, email, and role, together with the standard
+identity, timestamps, and optimistic-lock version. Email addresses are unique
+ignoring case and surrounding spaces. Roles are `ADMIN` (page administrator) and
+`USER` (regular user); new records default to `USER` in both Java and PostgreSQL.
+
+The user entity and repository provide persistence only. Authentication, password
+storage, user endpoints, and role-based access enforcement are not implemented.
+No administrator account is seeded. Liquibase creates the table on API startup.
 
 ## Mock data
 
