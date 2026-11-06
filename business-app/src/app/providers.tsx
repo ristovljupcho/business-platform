@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CartProvider } from "@/components/shop/cart-provider";
+import { LanguageProvider, useI18n } from "@/lib/i18n/provider";
 
 let mockStartup: Promise<unknown> | undefined;
 
@@ -18,12 +19,15 @@ export function Providers({ children }: { children: ReactNode }) {
       enableSystem={false}
       disableTransitionOnChange
     >
-      <DataProviders>{children}</DataProviders>
+      <LanguageProvider>
+        <DataProviders>{children}</DataProviders>
+      </LanguageProvider>
     </ThemeProvider>
   );
 }
 
 function DataProviders({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
   const [queryClient] = useState(() => new QueryClient());
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string>();
@@ -34,7 +38,7 @@ function DataProviders({ children }: { children: ReactNode }) {
       if (
         typeof window !== "undefined" &&
         process.env.NODE_ENV === "development" &&
-        process.env.NEXT_PUBLIC_API_MOCKING !== "disabled"
+        process.env.NEXT_PUBLIC_API_MOCKING === "enabled"
       ) {
         mockStartup ??= import("@/mocks/browser").then(({ worker }) =>
           worker.start({ onUnhandledFrame: "bypass" }),
@@ -55,7 +59,7 @@ function DataProviders({ children }: { children: ReactNode }) {
   if (error) {
     return (
       <p role="alert" className="p-8">
-        Unable to start the app: {error}
+        {t("Unable to start the app")}: {error}
       </p>
     );
   }
@@ -63,7 +67,7 @@ function DataProviders({ children }: { children: ReactNode }) {
     return (
       <div
         role="status"
-        aria-label="Loading shop"
+        aria-label={t("Loading shop")}
         className="site-container flex flex-col gap-8 py-8"
       >
         <Skeleton className="h-16 w-full" />

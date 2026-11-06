@@ -1,7 +1,7 @@
 # Business app
 
 Next.js App Router, React, TypeScript, Tailwind CSS, TanStack Query, and Zod.
-MSW provides a stateful development API based on the sibling Spring API's DTOs.
+The app calls the sibling Spring API controllers. MSW is an optional demo mode.
 
 ## Run locally
 
@@ -19,9 +19,19 @@ dependencies. Next.js loads native CSS modules that Windows cannot replace while
 the server is running. An `EPERM unlink` on `lightningcss*.node` usually means the
 preview server (including one started by an agent) still holds that file open.
 
-Open http://localhost:3000. Development uses mocks by default, without Java,
-database access, or an `.env.local` file. The catalog workspace demonstrates
-loading, error, empty, and populated states through the actual HTTP client.
+Start the Spring API on port 8080 with its database configured, then open
+http://localhost:3000. Next.js proxies `/api/*` to `http://localhost:8080/api/*`.
+The catalog fetches products, categories, variants, and images from their
+controllers; checkout and the order workspace use `/api/shopOrders`.
+
+For a different backend, copy `.env.example` to `.env.local`, set `API_ORIGIN`
+to its origin (without `/api`), and restart Next.js. Keep
+`NEXT_PUBLIC_API_BASE_URL=/api` to use the same-origin proxy without CORS setup.
+
+For offline demos, set `NEXT_PUBLIC_API_MOCKING=enabled` in `.env.local` and
+restart Next.js. Mocks only run in development. Fully reload any already-open
+preview tabs when switching modes. Demo and real-API carts use separate storage
+keys so sample variant IDs cannot become real purchases.
 
 ## Fieldwork frontend
 
@@ -167,6 +177,15 @@ variables are public and must never hold secrets. When removing mocks, delete
 `public/mockServiceWorker.js`; remove MSW, its package configuration, and mock tests.
 Keep the typed client and generated DTOs/schemas. Decouple fixture generation from
 `sync:api` if retaining contract generation after removing fixtures.
+
+## Languages
+
+The flag menu in the header switches between Македонски and English. The choice
+is saved in local storage; a first visit uses the browser language when supported.
+UI copy, validation, filters, table controls, and prices follow the selected language.
+Translations live in `src/lib/i18n/messages.ts`. Known demo product content is
+translated there too; new API content keeps its original text until a translation
+is supplied. Customer input and API identifiers are never translated.
 
 ## Verification
 

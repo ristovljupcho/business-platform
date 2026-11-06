@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/lib/i18n/provider";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -27,7 +28,8 @@ import {
   FramePanel,
   FrameFooter,
 } from "@/components/reui/frame";
-import { Filters } from "@/components/reui/filters/filters";
+import { LocalizedFilters as Filters } from "./localized-filters";
+import { macedonianGridI18n } from "@/lib/i18n/reui";
 import { createFilterQuery } from "@/components/reui/filters/filters-query";
 import type { FilterField } from "@/components/reui/filters/filters-types";
 import { Button } from "@/components/ui/button";
@@ -35,7 +37,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/reui/badge";
 import { shopApi } from "@/lib/api/client";
 import type { ShopOrderResponse } from "@/lib/api/types";
-import { money, matchesFilters } from "@/lib/shop/model";
+import { matchesFilters } from "@/lib/shop/model";
 import { EmptyState, ErrorState, OrderBadge } from "./common";
 
 const fields: FilterField[] = [
@@ -77,6 +79,8 @@ const fields: FilterField[] = [
 ];
 
 export function Orders() {
+  const { t, money, language } = useI18n();
+
   const orders = useQuery({
     queryKey: ["orders"],
     queryFn: shopApi.shopOrders.list,
@@ -106,7 +110,7 @@ export function Orders() {
         id: "id",
         accessorKey: "id",
         header: ({ column }) => (
-          <DataGridColumnHeader title="Order" column={column} />
+          <DataGridColumnHeader title={t("Order")} column={column} />
         ),
         cell: ({ row }) => (
           <Link
@@ -116,7 +120,7 @@ export function Orders() {
             {row.original.orderNumber.startsWith("MOCK")
               ? row.original.orderNumber
               : `#${row.original.id}`}
-            <span className="sr-only"> — open order</span>
+            <span className="sr-only"> {t("— open order")}</span>
           </Link>
         ),
         size: 145,
@@ -125,7 +129,7 @@ export function Orders() {
       {
         accessorKey: "recipientName",
         header: ({ column }) => (
-          <DataGridColumnHeader title="Customer" column={column} />
+          <DataGridColumnHeader title={t("Customer")} column={column} />
         ),
         cell: ({ row }) => (
           <div className="flex flex-col gap-0.5">
@@ -138,19 +142,19 @@ export function Orders() {
       },
       {
         accessorKey: "status",
-        header: "Status",
+        header: t("Status"),
         cell: ({ row }) => <OrderBadge status={row.original.status} />,
         size: 140,
         enableSorting: false,
       },
       {
         accessorKey: "paymentStatus",
-        header: "Payment",
+        header: t("Payment"),
         cell: ({ row }) =>
           row.original.paymentStatus === "PAID" ? (
-            <Badge variant="success-light">Paid</Badge>
+            <Badge variant="success-light">{t("Paid")}</Badge>
           ) : (
-            <span className="text-muted-foreground">Unpaid</span>
+            <span className="text-muted-foreground">{t("Unpaid")}</span>
           ),
         size: 110,
         enableSorting: false,
@@ -158,7 +162,7 @@ export function Orders() {
       {
         accessorKey: "total",
         header: ({ column }) => (
-          <DataGridColumnHeader title="Total" column={column} />
+          <DataGridColumnHeader title={t("Total")} column={column} />
         ),
         cell: ({ row }) => money(row.original.total, row.original.currency),
         size: 150,
@@ -174,7 +178,9 @@ export function Orders() {
           <Button asChild size="icon-sm" variant="ghost">
             <Link
               href={`/admin/orders/${row.original.id}`}
-              aria-label={`View order ${row.original.id}`}
+              aria-label={t("View order {value0}", {
+                value0: t(String(row.original.id)),
+              })}
             >
               <ArrowUpRight aria-hidden="true" />
             </Link>
@@ -184,7 +190,7 @@ export function Orders() {
         enableSorting: false,
       },
     ],
-    [],
+    [t, money],
   );
   const table = useTable({
     features: dataGridFeatures,
@@ -200,9 +206,9 @@ export function Orders() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col gap-2">
           <p className="section-label text-muted-foreground">
-            Behind the counter
+            {t("Behind the counter")}
           </p>
-          <h1 className="page-heading">Order workspace</h1>
+          <h1 className="page-heading">{t("Order workspace")}</h1>
         </div>
         <Button
           type="button"
@@ -212,19 +218,19 @@ export function Orders() {
           onClick={() => orders.refetch()}
         >
           <RefreshCw aria-hidden="true" />
-          Refresh
+          {t("Refresh")}
         </Button>
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
         {[
-          { title: "All orders", value: orders.data?.length },
+          { title: t("All orders"), value: orders.data?.length },
           {
-            title: "Awaiting confirmation",
+            title: t("Awaiting confirmation"),
             value: orders.data?.filter((order) => order.status === "PLACED")
               .length,
           },
           {
-            title: "Completed",
+            title: t("Completed"),
             value: orders.data?.filter((order) => order.status === "COMPLETED")
               .length,
           },
@@ -232,7 +238,7 @@ export function Orders() {
           <Frame key={stat.title} spacing="default">
             <FramePanel>
               <div className="flex flex-col gap-2">
-                <p className="text-xs text-muted-foreground">{stat.title}</p>
+                <p className="text-xs text-muted-foreground">{t(stat.title)}</p>
                 {orders.isPending ? (
                   <Skeleton className="h-8 w-12" />
                 ) : (
@@ -247,9 +253,9 @@ export function Orders() {
       </div>
       <Frame spacing="default" className="min-w-0">
         <FrameHeader>
-          <FrameTitle>Order book</FrameTitle>
+          <FrameTitle>{t("Order book")}</FrameTitle>
           <FrameDescription>
-            Review, confirm, and fulfill your orders.
+            {t("Review, confirm, and fulfill your orders.")}
           </FrameDescription>
         </FrameHeader>
         <FramePanel>
@@ -271,6 +277,7 @@ export function Orders() {
           </FramePanel>
         ) : (
           <DataGrid
+            i18n={language === "mk" ? macedonianGridI18n : undefined}
             table={table}
             recordCount={data.length}
             isLoading={orders.isPending}
@@ -278,14 +285,16 @@ export function Orders() {
             tableClassNames={{ base: "min-w-[800px]" }}
             emptyMessage={
               <EmptyState
-                title="No orders to show"
+                title={t("No orders to show")}
                 description={
                   query.rules.length
-                    ? "Try clearing your filters."
-                    : "New checkouts will appear here."
+                    ? t("Try clearing your filters.")
+                    : t("New checkouts will appear here.")
                 }
                 action={
-                  query.rules.length ? "Clear filters" : "Explore collection"
+                  query.rules.length
+                    ? t("Clear filters")
+                    : t("Explore collection")
                 }
                 onAction={
                   query.rules.length

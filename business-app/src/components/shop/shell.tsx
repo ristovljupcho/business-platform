@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/lib/i18n/provider";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -16,8 +17,11 @@ import {
   SheetClose,
 } from "@/components/ui/sheet";
 import { useCart } from "./cart-provider";
+import { LanguageSelector } from "./language-selector";
 
 export function ShopShell({ children }: { children: React.ReactNode }) {
+  const { t } = useI18n();
+
   const pathname = usePathname();
   const { items } = useCart();
   const { resolvedTheme, setTheme } = useTheme();
@@ -34,19 +38,19 @@ export function ShopShell({ children }: { children: React.ReactNode }) {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-background focus:p-4"
       >
-        Skip to content
+        {t("Skip to content")}
       </a>
       <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur-md">
-        <div className="site-container flex min-h-24 items-center justify-between gap-4">
+        <div className="site-container flex min-h-24 items-center justify-between gap-2 sm:gap-4">
           <Link
             href="/"
-            aria-label="Fieldwork home"
-            className="flex items-center gap-2 text-2xl font-medium tracking-tight"
+            aria-label={t("Fieldwork home")}
+            className="flex items-center gap-2 text-xl font-medium tracking-tight sm:text-2xl"
           >
             Fieldwork
           </Link>
           <nav
-            aria-label="Main navigation"
+            aria-label={t("Main navigation")}
             className="hidden items-center gap-6 text-sm md:flex"
           >
             {links.map((link) => (
@@ -60,19 +64,20 @@ export function ShopShell({ children }: { children: React.ReactNode }) {
                 }
                 className="nav-link"
               >
-                {link.label}
+                {t(link.label)}
               </Link>
             ))}
           </nav>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
+            <LanguageSelector />
             <Button
               type="button"
               variant="ghost"
               size="icon"
               aria-label={
                 resolvedTheme === "dark"
-                  ? "Switch to light theme"
-                  : "Switch to dark theme"
+                  ? t("Switch to light theme")
+                  : t("Switch to dark theme")
               }
               onClick={() =>
                 setTheme(resolvedTheme === "dark" ? "light" : "dark")
@@ -85,9 +90,14 @@ export function ShopShell({ children }: { children: React.ReactNode }) {
               )}
             </Button>
             <Button asChild variant="secondary">
-              <Link href="/cart" aria-label={`Shopping bag, ${count} items`}>
+              <Link
+                href="/cart"
+                aria-label={t("Shopping bag, {count} items", {
+                  count: t(String(count)),
+                })}
+              >
                 <ShoppingBag aria-hidden="true" />
-                <span className="hidden sm:inline">Bag</span>
+                <span className="hidden sm:inline">{t("Bag")}</span>
                 <span className="tabular-nums">({count})</span>
               </Link>
             </Button>
@@ -98,7 +108,7 @@ export function ShopShell({ children }: { children: React.ReactNode }) {
                   className="md:hidden"
                   variant="ghost"
                   size="icon"
-                  aria-label="Open navigation"
+                  aria-label={t("Open navigation")}
                 >
                   <Menu aria-hidden="true" />
                 </Button>
@@ -107,17 +117,17 @@ export function ShopShell({ children }: { children: React.ReactNode }) {
                 <SheetHeader>
                   <SheetTitle>Fieldwork</SheetTitle>
                   <SheetDescription>
-                    Handmade bracelets and jewellery.
+                    {t("Handmade bracelets and jewellery.")}
                   </SheetDescription>
                 </SheetHeader>
                 <nav
-                  aria-label="Mobile navigation"
+                  aria-label={t("Mobile navigation")}
                   className="flex flex-col gap-4 px-4"
                 >
                   {links.map((link) => (
                     <SheetClose asChild key={link.href}>
                       <Link href={link.href} className="nav-link py-2">
-                        {link.label}
+                        {t(link.label)}
                       </Link>
                     </SheetClose>
                   ))}
@@ -134,52 +144,56 @@ export function ShopShell({ children }: { children: React.ReactNode }) {
         <div className="site-container flex flex-col gap-8 py-10">
           <div className="grid gap-8 border-b border-border pb-8 sm:grid-cols-[2fr_1fr_1fr]">
             <div className="flex flex-col items-start gap-3">
-              <p className="section-label text-primary">Handmade, with care</p>
+              <p className="section-label text-primary">
+                {t("Handmade, with care")}
+              </p>
               <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
-                Small treasures, made to mean something.
+                {t("Small treasures, made to mean something.")}
                 <br />
-                Bracelets and jewellery in earthy tones.
+                {t("Bracelets and jewellery in earthy tones.")}
               </p>
             </div>
             <nav
-              aria-label="Footer shopping"
+              aria-label={t("Footer shopping")}
               className="flex flex-col items-start gap-3 text-sm"
             >
-              <p className="section-label text-muted-foreground">Explore</p>
+              <p className="section-label text-muted-foreground">
+                {t("Explore")}
+              </p>
               <Link className="hover:underline" href="/#collection">
-                The collection
+                {t("The collection")}
               </Link>
               <Link className="hover:underline" href="/#our-way">
-                Our story
+                {t("Our story")}
               </Link>
               <Link className="hover:underline" href="/cart">
-                Your bag
+                {t("Your bag")}
               </Link>
             </nav>
             <div className="flex flex-col items-start gap-3 text-sm">
               <p className="section-label text-muted-foreground">
-                Good to know
+                {t("Good to know")}
               </p>
-              <p>Pay on delivery</p>
+              <p>{t("Pay on delivery")}</p>
               <Link
                 href="/admin/orders"
                 className="flex items-center gap-1 hover:underline"
               >
-                Order workspace{" "}
+                {t("Order workspace")}{" "}
                 <ArrowUpRight className="size-4" aria-hidden="true" />
               </Link>
             </div>
           </div>
           <Link
             href="/"
-            aria-label="Fieldwork home"
+            aria-label={t("Fieldwork home")}
             className="footer-wordmark"
           >
             Fieldwork
           </Link>
           <div className="flex flex-wrap justify-between gap-4 text-xs text-muted-foreground">
-            <p>Simple. Personal. Handmade.</p>
-            <p>Bracelets / Necklaces / Earrings</p>
+            <p>{t("Simple. Personal. Handmade.")}</p>
+            <p>{t("Bracelets / Necklaces / Earrings")}</p>
           </div>
         </div>
       </footer>

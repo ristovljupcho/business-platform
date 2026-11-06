@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/lib/i18n/provider";
 
 import Link from "next/link";
 import Image from "next/image";
@@ -23,6 +24,7 @@ import type {
   OrderStatus,
 } from "@/lib/api/types";
 import { productPhoto } from "@/lib/shop/model";
+import { localizedError } from "@/lib/i18n/errors";
 
 export function ErrorState({
   error,
@@ -31,13 +33,15 @@ export function ErrorState({
   error: Error;
   retry: () => void;
 }) {
+  const { t, language } = useI18n();
+
   return (
     <Alert variant="destructive" role="alert">
-      <AlertTitle>Something went wrong</AlertTitle>
+      <AlertTitle>{t("Something went wrong")}</AlertTitle>
       <AlertDescription className="flex flex-col items-start gap-3">
-        <p>{error.message}</p>
+        <p>{localizedError(error, language)}</p>
         <Button type="button" variant="outline" onClick={retry}>
-          Retry
+          {t("Retry")}
         </Button>
       </AlertDescription>
     </Alert>
@@ -57,23 +61,24 @@ export function EmptyState({
   href?: string;
   onAction?: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <Empty>
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <PackageOpen aria-hidden="true" />
         </EmptyMedia>
-        <EmptyTitle>{title}</EmptyTitle>
-        <EmptyDescription>{description}</EmptyDescription>
+        <EmptyTitle>{t(title)}</EmptyTitle>
+        <EmptyDescription>{t(description)}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         {onAction ? (
           <Button type="button" onClick={onAction}>
-            {action}
+            {t(action)}
           </Button>
         ) : (
           <Button asChild>
-            <Link href={href}>{action}</Link>
+            <Link href={href}>{t(action)}</Link>
           </Button>
         )}
       </EmptyContent>
@@ -94,13 +99,19 @@ export function ProductPhoto({
   className?: string;
   priority?: boolean;
 }) {
+  const { t } = useI18n();
+
   const photo = productPhoto(product, images, variantId);
   return (
     <div className={cn("relative overflow-hidden bg-muted", className)}>
       {photo.src ? (
         <Image
           src={photo.src}
-          alt={photo.alt}
+          alt={
+            photo.sample
+              ? t("Sample photography for {name}", { name: t(product.name) })
+              : t(photo.alt)
+          }
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           className="object-cover"
@@ -113,7 +124,7 @@ export function ProductPhoto({
             className="size-12 text-muted-foreground"
             aria-hidden="true"
           />
-          <span className="sr-only">No product image</span>
+          <span className="sr-only">{t("No product image")}</span>
         </div>
       )}
     </div>
@@ -133,13 +144,15 @@ export function Quantity({
   onChange: (value: number) => void;
   disabled?: boolean;
 }) {
+  const { t } = useI18n();
+
   return (
     <div className="flex items-center gap-2">
       <Button
         type="button"
         variant="outline"
         size="icon"
-        aria-label={`Decrease ${label}`}
+        aria-label={t("Decrease {label}", { label: t(String(label)) })}
         disabled={disabled || value <= 1}
         onClick={() => onChange(value - 1)}
       >
@@ -147,7 +160,7 @@ export function Quantity({
       </Button>
       <output
         className="min-w-6 text-center text-sm tabular-nums"
-        aria-label={`${label} quantity`}
+        aria-label={t("{label} quantity", { label: t(String(label)) })}
       >
         {value}
       </output>
@@ -155,7 +168,7 @@ export function Quantity({
         type="button"
         variant="outline"
         size="icon"
-        aria-label={`Increase ${label}`}
+        aria-label={t("Increase {label}", { label: t(String(label)) })}
         disabled={disabled || value >= max}
         onClick={() => onChange(value + 1)}
       >
@@ -166,10 +179,12 @@ export function Quantity({
 }
 
 export function CatalogSkeleton() {
+  const { t } = useI18n();
+
   return (
     <div
       role="status"
-      aria-label="Loading collection"
+      aria-label={t("Loading collection")}
       className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4"
     >
       {[0, 1, 2, 3].map((id) => (
@@ -191,10 +206,12 @@ export function CatalogSkeleton() {
 }
 
 export function DetailSkeleton() {
+  const { t } = useI18n();
+
   return (
     <div
       role="status"
-      aria-label="Loading details"
+      aria-label={t("Loading details")}
       className="grid gap-8 md:grid-cols-2"
     >
       <Skeleton className="aspect-square w-full" />
@@ -214,9 +231,10 @@ const statusVariants = {
   CANCELLED: "destructive-light",
 } as const;
 export function OrderBadge({ status }: { status: OrderStatus }) {
+  const { t } = useI18n();
   return (
     <Badge variant={statusVariants[status]}>
-      {status.charAt(0) + status.slice(1).toLowerCase()}
+      {t(status.charAt(0) + status.slice(1).toLowerCase())}
     </Badge>
   );
 }

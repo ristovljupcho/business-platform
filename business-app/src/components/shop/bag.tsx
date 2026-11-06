@@ -1,10 +1,11 @@
 "use client";
+import { useI18n } from "@/lib/i18n/provider";
 
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Banknote, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useCatalog } from "@/lib/shop/queries";
-import { money, subtotal } from "@/lib/shop/model";
+import { subtotal } from "@/lib/shop/model";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -51,11 +52,13 @@ export function useBag() {
 }
 
 export function BagSummary({ checkout = false }: { checkout?: boolean }) {
+  const { t, money, option } = useI18n();
+
   const { lines, total, invalid } = useBag();
   return (
     <Card className="lg:sticky lg:top-28">
       <CardHeader>
-        <CardTitle>Order summary</CardTitle>
+        <CardTitle>{t("Order summary")}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {checkout && (
@@ -66,12 +69,11 @@ export function BagSummary({ checkout = false }: { checkout?: boolean }) {
                 className="flex justify-between gap-4 text-sm"
               >
                 <div className="min-w-0">
-                  <p>{line.product?.name ?? "Unavailable piece"}</p>
+                  <p>{t(line.product?.name ?? "Unavailable piece")}</p>
                   <p className="text-xs text-muted-foreground">
-                    {[line.variant?.size, line.variant?.color]
-                      .filter(Boolean)
-                      .join(" / ") || "Standard"}{" "}
-                    / Qty {line.quantity}
+                    {option([line.variant?.size, line.variant?.color]) ||
+                      t("Standard")}{" "}
+                    {t("/ Qty")} {line.quantity}
                   </p>
                 </div>
                 <span className="shrink-0 tabular-nums">
@@ -82,24 +84,25 @@ export function BagSummary({ checkout = false }: { checkout?: boolean }) {
           </div>
         )}
         <div className="flex justify-between gap-4">
-          <span className="text-muted-foreground">Subtotal</span>
+          <span className="text-muted-foreground">{t("Subtotal")}</span>
           <span className="font-medium tabular-nums">{money(total)}</span>
         </div>
         <div className="flex justify-between gap-4 text-xs text-muted-foreground">
-          <span>Delivery</span>
-          <span>Confirmed with your order</span>
+          <span>{t("Delivery")}</span>
+          <span>{t("Confirmed with your order")}</span>
         </div>
         <p className="border-t pt-4 text-xs leading-relaxed text-muted-foreground">
-          Final prices and delivery charges are confirmed when your order is
-          placed.
+          {t(
+            "Final prices and delivery charges are confirmed when your order is placed.",
+          )}
         </p>
         {!checkout && (
           <Button asChild={!invalid} disabled={invalid} size="lg">
             {invalid ? (
-              <span>Update your bag first</span>
+              <span>{t("Update your bag first")}</span>
             ) : (
               <Link href="/checkout">
-                Continue to checkout
+                {t("Continue to checkout")}
                 <ArrowRight aria-hidden="true" />
               </Link>
             )}
@@ -109,7 +112,7 @@ export function BagSummary({ checkout = false }: { checkout?: boolean }) {
       <CardFooter>
         <p className="flex items-center gap-2 text-xs text-muted-foreground">
           <Banknote className="size-4" aria-hidden="true" />
-          Pay cash on delivery
+          {t("Pay cash on delivery")}
         </p>
       </CardFooter>
     </Card>
@@ -117,6 +120,8 @@ export function BagSummary({ checkout = false }: { checkout?: boolean }) {
 }
 
 export function Bag() {
+  const { t, money, option } = useI18n();
+
   const { catalog, cart, lines, invalid } = useBag();
   return (
     <div className="site-container flex flex-col gap-8 py-10">
@@ -125,11 +130,11 @@ export function Bag() {
         className="nav-link flex w-fit items-center gap-2"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
-        Keep exploring
+        {t("Keep exploring")}
       </Link>
       <div className="flex flex-col gap-3 border-b pb-6">
-        <p className="section-label text-primary">01 / Shopping bag</p>
-        <h1 className="page-heading">Good choices.</h1>
+        <p className="section-label text-primary">{t("01 / Shopping bag")}</p>
+        <h1 className="page-heading">{t("Good choices.")}</h1>
       </div>
       {catalog.isPending ? (
         <DetailSkeleton />
@@ -137,8 +142,10 @@ export function Bag() {
         <ErrorState error={catalog.error} retry={() => catalog.refetch()} />
       ) : lines.length === 0 ? (
         <EmptyState
-          title="Room for a new favorite"
-          description="Your bag is empty. Find something that feels like you."
+          title={t("Room for a new favorite")}
+          description={t(
+            "Your bag is empty. Find something that feels like you.",
+          )}
         />
       ) : (
         <>
@@ -146,10 +153,13 @@ export function Bag() {
             <div className="flex min-w-0 flex-col gap-4">
               {invalid && (
                 <Alert variant="warning" role="alert">
-                  <AlertTitle>Your bag needs a little attention</AlertTitle>
+                  <AlertTitle>
+                    {t("Your bag needs a little attention")}
+                  </AlertTitle>
                   <AlertDescription>
-                    A piece is unavailable or its stock changed. Adjust the
-                    quantity or remove it before checking out.
+                    {t(
+                      "A piece is unavailable or its stock changed. Adjust the quantity or remove it before checking out.",
+                    )}
                   </AlertDescription>
                 </Alert>
               )}
@@ -164,7 +174,9 @@ export function Bag() {
                         <Link
                           href={`/products/${product.slug}`}
                           className="w-20 shrink-0 sm:w-28"
-                          aria-label={`View ${product.name}`}
+                          aria-label={t("View {value0}", {
+                            value0: t(String(product.name)),
+                          })}
                         >
                           <ProductPhoto
                             product={product}
@@ -183,28 +195,31 @@ export function Bag() {
                                   href={`/products/${product.slug}`}
                                   className="hover:underline"
                                 >
-                                  {product.name}
+                                  {t(product.name)}
                                 </Link>
                               ) : (
-                                "Unavailable piece"
+                                t("Unavailable piece")
                               )}
                             </h2>
                             <p className="text-xs text-muted-foreground">
-                              {[variant?.size, variant?.color]
-                                .filter(Boolean)
-                                .join(" / ") || "Standard"}
+                              {option([variant?.size, variant?.color]) ||
+                                t("Standard")}
                             </p>
                             <p className="text-sm tabular-nums">
                               {variant
                                 ? money(variant.price)
-                                : "Price unavailable"}
+                                : t("Price unavailable")}
                             </p>
                           </div>
                           <Button
                             type="button"
                             variant="ghost"
                             size="icon-sm"
-                            aria-label={`Remove ${product?.name ?? "unavailable piece"}`}
+                            aria-label={t("Remove {value0}", {
+                              value0: t(
+                                String(product?.name ?? "unavailable piece"),
+                              ),
+                            })}
                             onClick={() =>
                               cart.change(
                                 variantId,
@@ -229,7 +244,7 @@ export function Bag() {
                                   variant.stockQuantity,
                                 );
                               } catch (error) {
-                                toast.error((error as Error).message);
+                                toast.error(t((error as Error).message));
                               }
                             }}
                           />

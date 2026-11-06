@@ -23,6 +23,7 @@ function checkout(
     checkoutKey: "test-checkout",
     recipientName: "Test Customer",
     phone: "+38970000000",
+    email: "guest@example.com",
     addressLine1: "Test Street 1",
     city: "Skopje",
     postalCode: "1000",
@@ -147,11 +148,28 @@ test("checkout calculates snapshots and totals, changes stock, and rejects dupli
   const stock = (await shopApi.productVariants.get(1)).stockQuantity;
   const order = await shopApi.shopOrders.create(checkout());
   schemas.ShopOrderResponseSchema.parse(order);
+  assert.equal(order.userId, null);
+  assert.equal(order.email, "guest@example.com");
   assert.equal(order.total, 2400);
   assert.equal(order.items[0].productName, "Olive & stone bracelet");
   assert.equal(order.paymentMethod, "CASH_ON_DELIVERY");
   assert.equal((await shopApi.productVariants.get(1)).stockQuantity, stock - 2);
   await assert.rejects(shopApi.shopOrders.create(checkout()), { status: 409 });
+});
+
+test("guest checkout requires a valid email and does not accept account ownership", () => {
+  for (const email of [undefined, null, "", "   ", "invalid"]) {
+    assert.equal(
+      schemas.CreateShopOrderRequestSchema.safeParse({ ...checkout(), email })
+        .success,
+      false,
+    );
+  }
+  const request = schemas.CreateShopOrderRequestSchema.parse({
+    ...checkout(),
+    userId: 123,
+  });
+  assert.equal("userId" in request, false);
 });
 
 test("rejected multi-item checkout leaves stock untouched", async () => {

@@ -61,10 +61,9 @@ const demoPhotos: Record<string, string> = {
   "mock-pearl-bracelet": "/images/jewellery-pearl.png",
   "mock-pebble-necklace": "/images/jewellery-pendant.png",
   "mock-clay-earrings": "/images/jewellery-earrings.png",
-  "mock-nike-shirt": "/images/shirt.webp",
-  "mock-everyday-hoodie": "/images/hoodie.webp",
-  "mock-running-shoes": "/images/shoes.webp",
-  "mock-classic-cap": "/images/cap.webp",
+  "mock-glass-bead-bracelet": "/images/jewellery-hero.png",
+  "mock-wire-wrapped-pendant": "/images/jewellery-pendant.png",
+  "mock-clay-stud-earrings": "/images/jewellery-earrings.png",
 };
 
 export function productPhoto(

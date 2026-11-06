@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/lib/i18n/provider";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -11,7 +12,7 @@ import {
   Heart,
 } from "lucide-react";
 import { useCatalog } from "@/lib/shop/queries";
-import { availableVariants, matchesFilters, money } from "@/lib/shop/model";
+import { availableVariants, matchesFilters } from "@/lib/shop/model";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -27,7 +28,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Filters } from "@/components/reui/filters/filters";
+import { LocalizedFilters as Filters } from "./localized-filters";
 import {
   createFilterQuery,
   createFilterRule,
@@ -42,6 +43,8 @@ import {
 } from "./common";
 
 export function Catalog() {
+  const { t, money } = useI18n();
+
   const catalog = useCatalog();
   const [query, setQuery] = useState(() => createFilterQuery());
   const [sort, setSort] = useState("featured");
@@ -94,7 +97,7 @@ export function Catalog() {
         };
       })
       .filter(({ product, price }) =>
-        matchesFilters(query, { ...product, price }),
+        matchesFilters(query, { ...product, name: t(product.name), price }),
       ) ?? [];
   products.sort((a, b) =>
     sort === "price-low"
@@ -132,21 +135,23 @@ export function Catalog() {
         <div className="site-container grid min-w-0 gap-8 py-10 md:grid-cols-[1fr_1.15fr] md:py-14">
           <div className="flex min-w-0 flex-col items-start justify-center gap-8 py-4">
             <p className="section-label flex items-center gap-2">
-              Handmade bracelets & jewellery
+              {t("Handmade bracelets & jewellery")}
             </p>
             <div className="flex flex-col items-start gap-6">
               <h1 id="hero-title" className="campaign-heading">
-                Little treasures,
+                {t("Little treasures,")}
                 <br />
-                made by hand.
+                {t("made by hand.")}
               </h1>
               <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
-                Earthy tones, delicate details, and pieces to keep close.
-                Handmade jewellery for your everyday moments.
+                {t(
+                  "Earthy tones, delicate details, and pieces to keep close. Handmade jewellery for your everyday moments.",
+                )}
               </p>
               <Button asChild size="lg">
                 <Link href="#collection">
-                  Shop the collection <ArrowUpRight aria-hidden="true" />
+                  {t("Shop the collection")}
+                  <ArrowUpRight aria-hidden="true" />
                 </Link>
               </Button>
             </div>
@@ -155,7 +160,9 @@ export function Catalog() {
             <div className="relative aspect-[4/5] overflow-hidden md:aspect-square">
               <Image
                 src="/images/jewellery-hero.png"
-                alt="Sample handmade olive and stone bracelet on natural linen"
+                alt={t(
+                  "Sample handmade olive and stone bracelet on natural linen",
+                )}
                 fill
                 priority
                 sizes="(max-width: 768px) 100vw, 55vw"
@@ -168,14 +175,15 @@ export function Catalog() {
       <div className="border-b bg-secondary">
         <div className="site-container flex flex-wrap items-center justify-between gap-4 py-4 text-xs font-medium text-secondary-foreground">
           <span className="flex items-center gap-2">
-            <Heart className="size-4" aria-hidden="true" /> Made by hand
+            <Heart className="size-4" aria-hidden="true" /> {t("Made by hand")}
           </span>
           <span className="flex items-center gap-2">
-            <Banknote className="size-4" aria-hidden="true" /> Pay on delivery
+            <Banknote className="size-4" aria-hidden="true" />{" "}
+            {t("Pay on delivery")}
           </span>
           <span className="flex items-center gap-2">
-            <PackageCheck className="size-4" aria-hidden="true" /> A little
-            something personal.
+            <PackageCheck className="size-4" aria-hidden="true" />{" "}
+            {t("A little something personal.")}
           </span>
         </div>
       </div>
@@ -186,9 +194,9 @@ export function Catalog() {
       >
         <div className="flex flex-wrap items-end justify-between gap-4 border-b pb-6">
           <div className="flex flex-col gap-3">
-            <p className="section-label text-primary">The collection</p>
+            <p className="section-label text-primary">{t("The collection")}</p>
             <h2 id="collection-title" className="page-heading">
-              Made to be treasured.
+              {t("Made to be treasured.")}
             </h2>
           </div>
           <p
@@ -196,21 +204,23 @@ export function Catalog() {
             aria-live="polite"
           >
             {data
-              ? `${products.length} ${products.length === 1 ? "piece" : "pieces"}`
-              : "Finding your jewellery…"}
+              ? `${products.length} ${products.length === 1 ? t("piece") : t("pieces")}`
+              : t("Finding your jewellery…")}
           </p>
         </div>
         <div className="grid min-w-0 gap-8 ">
           <aside
             className="flex min-w-0 flex-col gap-6"
-            aria-label="Collection categories"
+            aria-label={t("Collection categories")}
           >
             <div className="flex flex-col gap-3 ">
-              <h3 className="section-label text-muted-foreground">Browse by</h3>
+              <h3 className="section-label text-muted-foreground">
+                {t("Browse by")}
+              </h3>
               {data && (
                 <div
                   className="flex flex-wrap gap-2"
-                  aria-label="Shop by category"
+                  aria-label={t("Shop by category")}
                 >
                   <Button
                     type="button"
@@ -219,7 +229,8 @@ export function Catalog() {
                     aria-pressed={activeCategory === "all"}
                     onClick={() => chooseCategory("all")}
                   >
-                    All pieces <ArrowRight aria-hidden="true" />
+                    {t("All pieces")}
+                    <ArrowRight aria-hidden="true" />
                   </Button>
                   {data.categories.map((category) => (
                     <Button
@@ -234,7 +245,7 @@ export function Catalog() {
                       aria-pressed={activeCategory === String(category.id)}
                       onClick={() => chooseCategory(String(category.id))}
                     >
-                      {category.name}
+                      {t(category.name)}
                     </Button>
                   ))}
                 </div>
@@ -253,16 +264,16 @@ export function Catalog() {
                   />
                 </div>
                 <Select value={sort} onValueChange={setSort}>
-                  <SelectTrigger aria-label="Sort collection">
+                  <SelectTrigger aria-label={t("Sort collection")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="featured">Featured</SelectItem>
+                    <SelectItem value="featured">{t("Featured")}</SelectItem>
                     <SelectItem value="price-low">
-                      Price: low to high
+                      {t("Price: low to high")}
                     </SelectItem>
                     <SelectItem value="price-high">
-                      Price: high to low
+                      {t("Price: high to low")}
                     </SelectItem>
                   </SelectContent>
                 </Select>
@@ -277,9 +288,11 @@ export function Catalog() {
               />
             ) : products.length === 0 ? (
               <EmptyState
-                title="Nothing here just yet"
-                description="Try a different category or clear your filters."
-                action="Reset filters"
+                title={t("Nothing here just yet")}
+                description={t(
+                  "Try a different category or clear your filters.",
+                )}
+                action={t("Reset filters")}
                 onAction={() => setQuery(createFilterQuery())}
               />
             ) : (
@@ -290,7 +303,9 @@ export function Catalog() {
                       <Link
                         href={`/products/${product.slug}`}
                         className="group flex flex-col gap-3 focus-visible:outline-offset-4"
-                        aria-label={`Explore ${product.name}`}
+                        aria-label={t("Explore {value0}", {
+                          value0: t(String(product.name)),
+                        })}
                       >
                         <ProductPhoto
                           product={product}
@@ -298,9 +313,11 @@ export function Catalog() {
                           className="aspect-square"
                         />
                         <span className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                          {data!.categories.find(
-                            (category) => category.id === product.categoryId,
-                          )?.name ?? "Essentials"}
+                          {t(
+                            data!.categories.find(
+                              (category) => category.id === product.categoryId,
+                            )?.name ?? "Essentials",
+                          )}
                           <ArrowUpRight
                             className="size-4 transition-colors group-hover:text-primary"
                             aria-hidden="true"
@@ -314,29 +331,34 @@ export function Catalog() {
                           href={`/products/${product.slug}`}
                           className="underline-offset-4 hover:underline"
                         >
-                          {product.name}
+                          {t(product.name)}
                         </Link>
                       </CardTitle>
                       <CardDescription className="flex items-center justify-between gap-2">
                         <span className="font-semibold tabular-nums text-foreground">
-                          {price === null ? "Coming soon" : money(price)}
+                          {price === null ? t("Coming soon") : money(price)}
                         </span>
                         <span className="text-xs">
                           {variants.length}{" "}
-                          {variants.length === 1 ? "option" : "options"}
+                          {variants.length === 1 ? t("option") : t("options")}
                         </span>
                       </CardDescription>
                       {variants.every(
                         (variant) => variant.stockQuantity === 0,
-                      ) && <Badge variant="warning-light">Out of stock</Badge>}
+                      ) && (
+                        <Badge variant="warning-light">
+                          {t("Out of stock")}
+                        </Badge>
+                      )}
                     </CardHeader>
                   </Card>
                 ))}
               </div>
             )}
             <p className="text-xs text-muted-foreground">
-              Demo jewellery and AI-generated sample imagery. Open a piece for
-              available options.
+              {t(
+                "Demo jewellery and AI-generated sample imagery. Open a piece for available options.",
+              )}
             </p>
           </div>
         </div>
@@ -350,27 +372,30 @@ export function Catalog() {
           <div className="relative aspect-[4/3] overflow-hidden">
             <Image
               src="/images/jewellery-pearl.png"
-              alt="Sample pearl bracelet on linen"
+              alt={t("Sample pearl bracelet on linen")}
               fill
               sizes="(max-width: 768px) 100vw, 50vw"
               className="object-cover"
             />
           </div>
           <div className="flex flex-col items-start gap-6">
-            <p className="section-label text-primary">Our little world</p>
+            <p className="section-label text-primary">
+              {t("Our little world")}
+            </p>
             <h2 id="approach-title" className="page-heading">
-              A slower kind
+              {t("A slower kind")}
               <br />
-              of beautiful.
+              {t("of beautiful.")}
             </h2>
             <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-              Simple forms, earthy colours, and the personal touch of something
-              made by hand. Bracelets and jewellery to wear your own way, or
-              give to someone close.
+              {t(
+                "Simple forms, earthy colours, and the personal touch of something made by hand. Bracelets and jewellery to wear your own way, or give to someone close.",
+              )}
             </p>
             <Button asChild variant="outline">
               <Link href="#collection">
-                Explore the jewellery <ArrowRight aria-hidden="true" />
+                {t("Explore the jewellery")}
+                <ArrowRight aria-hidden="true" />
               </Link>
             </Button>
           </div>

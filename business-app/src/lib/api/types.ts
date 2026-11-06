@@ -8,6 +8,8 @@ export type PaymentMethod = "CASH_ON_DELIVERY";
 
 export type PaymentStatus = "UNPAID" | "PAID";
 
+export type UserRole = "ADMIN" | "USER";
+
 export interface CategoryResponse {
   id: number;
   name: string;
@@ -128,7 +130,7 @@ export interface CreateShopOrderRequest {
   checkoutKey: string;
   recipientName: string;
   phone: string;
-  email?: string | null;
+  email: string;
   addressLine1: string;
   addressLine2?: string | null;
   city: string;
@@ -159,6 +161,7 @@ export interface OrderItemResponse {
 
 export interface ShopOrderResponse {
   id: number;
+  userId: number | null;
   orderNumber: string;
   checkoutKey: string;
   status: OrderStatus;

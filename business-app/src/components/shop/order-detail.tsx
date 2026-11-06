@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/lib/i18n/provider";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -7,12 +8,13 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ArrowLeft, Trash2 } from "lucide-react";
 import { shopApi, ApiError } from "@/lib/api/client";
+import { localizedError } from "@/lib/i18n/errors";
 import type {
   ShopOrderResponse,
   UpdateShopOrderRequest,
 } from "@/lib/api/types";
 import { UpdateShopOrderRequestSchema } from "@/lib/api/schemas";
-import { money, orderActions } from "@/lib/shop/model";
+import { orderActions } from "@/lib/shop/model";
 import { useCatalog } from "@/lib/shop/queries";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -50,6 +52,8 @@ import {
 } from "./common";
 
 export function OrderDetail({ id }: { id: number }) {
+  const { t } = useI18n();
+
   const order = useQuery({
     queryKey: ["order", id],
     queryFn: () => shopApi.shopOrders.get(id),
@@ -63,13 +67,13 @@ export function OrderDetail({ id }: { id: number }) {
         className="nav-link flex w-fit items-center gap-2"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
-        All orders
+        {t("All orders")}
       </Link>
       {!Number.isSafeInteger(id) || id < 1 ? (
         <EmptyState
-          title="Order not found"
-          description="Choose an order from your workspace."
-          action="View orders"
+          title={t("Order not found")}
+          description={t("Choose an order from your workspace.")}
+          action={t("View orders")}
           href="/admin/orders"
         />
       ) : order.isPending ? (
@@ -87,6 +91,8 @@ export function OrderDetail({ id }: { id: number }) {
 }
 
 function OrderEditor({ order }: { order: ShopOrderResponse }) {
+  const { t, money, option, language } = useI18n();
+
   const catalog = useCatalog();
   const queryClient = useQueryClient();
   const router = useRouter();
@@ -118,12 +124,14 @@ function OrderEditor({ order }: { order: ShopOrderResponse }) {
       queryClient.invalidateQueries();
       if (!updated) router.push("/admin/orders");
       else queryClient.setQueryData(["order", order.id], updated);
-      toast.success(updated ? "Order updated" : "Order archived");
+      toast.success(t(updated ? "Order updated" : "Order archived"));
     },
     onError: (error) => {
       if (error instanceof ApiError && error.status === 409) {
         queryClient.invalidateQueries();
-        toast.error("Review the latest order", { description: error.detail });
+        toast.error(t("Review the latest order"), {
+          description: localizedError(error, language),
+        });
       }
     },
   });
@@ -156,9 +164,14 @@ function OrderEditor({ order }: { order: ShopOrderResponse }) {
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-2">
-          <p className="section-label text-muted-foreground">Order details</p>
+          <p className="section-label text-muted-foreground">
+            {t("Order details")}
+          </p>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="page-heading">Order #{order.id}</h1>
+            <h1 className="page-heading">
+              {t("Order #")}
+              {order.id}
+            </h1>
             <OrderBadge status={order.status} />
           </div>
           <p className="break-all text-xs text-muted-foreground">
@@ -173,7 +186,7 @@ function OrderEditor({ order }: { order: ShopOrderResponse }) {
               disabled={pending || itemsChanged}
               onClick={() => update({ status: "CONFIRMED" })}
             >
-              Confirm order
+              {t("Confirm order")}
             </Button>
           )}
           {allowed.complete && (
@@ -183,7 +196,7 @@ function OrderEditor({ order }: { order: ShopOrderResponse }) {
               disabled={pending}
               onClick={() => update({ status: "COMPLETED" })}
             >
-              Complete order
+              {t("Complete order")}
             </Button>
           )}
           {allowed.pay && (
@@ -193,7 +206,7 @@ function OrderEditor({ order }: { order: ShopOrderResponse }) {
               disabled={pending}
               onClick={() => update({ paymentStatus: "PAID" })}
             >
-              Mark paid
+              {t("Mark paid")}
             </Button>
           )}
           {allowed.cancel && (
@@ -204,7 +217,7 @@ function OrderEditor({ order }: { order: ShopOrderResponse }) {
               disabled={pending}
               onClick={() => setConfirm("cancel")}
             >
-              Cancel order
+              {t("Cancel order")}
             </Button>
           )}
           {allowed.archive && (
@@ -215,7 +228,7 @@ function OrderEditor({ order }: { order: ShopOrderResponse }) {
               disabled={pending}
               onClick={() => setConfirm("archive")}
             >
-              Archive
+              {t("Archive")}
             </Button>
           )}
         </div>
@@ -230,9 +243,9 @@ function OrderEditor({ order }: { order: ShopOrderResponse }) {
       )}
       {itemsChanged && (
         <Alert variant="info">
-          <AlertTitle>Save item changes first</AlertTitle>
+          <AlertTitle>{t("Save item changes first")}</AlertTitle>
           <AlertDescription>
-            Review and save quantities before changing the order status.
+            {t("Review and save quantities before changing the order status.")}
           </AlertDescription>
         </Alert>
       )}
@@ -240,7 +253,7 @@ function OrderEditor({ order }: { order: ShopOrderResponse }) {
         <div className="flex min-w-0 flex-col gap-6">
           <Frame spacing="default">
             <FrameHeader>
-              <FrameTitle>Order items</FrameTitle>
+              <FrameTitle>{t("Order items")}</FrameTitle>
             </FrameHeader>
             <FramePanel>
               <div className="flex flex-col gap-4">
@@ -257,19 +270,23 @@ function OrderEditor({ order }: { order: ShopOrderResponse }) {
                   const name =
                     snapshot?.productName ??
                     product?.name ??
-                    `Variant ${item.variantId}`;
+                    t("Variant {value0}", {
+                      value0: t(String(item.variantId)),
+                    });
                   return (
                     <div
                       key={item.variantId}
                       className="flex flex-wrap items-center justify-between gap-3 border-b pb-4 last:border-0 last:pb-0"
                     >
                       <div className="flex min-w-0 flex-1 flex-col gap-1">
-                        <p className="font-medium">{name}</p>
+                        <p className="font-medium">{t(name)}</p>
                         <p className="text-xs text-muted-foreground">
-                          {snapshot?.variantDescription ??
-                            [variant?.size, variant?.color]
-                              .filter(Boolean)
-                              .join(" / ")}
+                          {option(
+                            snapshot?.variantDescription?.split(" / ") ?? [
+                              variant?.size,
+                              variant?.color,
+                            ],
+                          )}
                         </p>
                         <p className="text-xs text-muted-foreground">
                           {snapshot?.sku ?? variant?.sku}
@@ -279,7 +296,7 @@ function OrderEditor({ order }: { order: ShopOrderResponse }) {
                             snapshot?.unitPrice ?? variant?.price ?? 0,
                             order.currency,
                           )}{" "}
-                          each
+                          {t("each")}
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
@@ -309,7 +326,9 @@ function OrderEditor({ order }: { order: ShopOrderResponse }) {
                               variant="ghost"
                               size="icon-sm"
                               disabled={pending || items.length === 1}
-                              aria-label={`Remove ${name} from order`}
+                              aria-label={t("Remove {name} from order", {
+                                name: t(String(name)),
+                              })}
                               onClick={() =>
                                 setItems(
                                   items.filter(
@@ -324,7 +343,8 @@ function OrderEditor({ order }: { order: ShopOrderResponse }) {
                           </>
                         ) : (
                           <span className="text-sm tabular-nums">
-                            Qty {item.quantity}
+                            {t("Qty")}
+                            {item.quantity}
                           </span>
                         )}
                       </div>
@@ -340,7 +360,9 @@ function OrderEditor({ order }: { order: ShopOrderResponse }) {
                       />
                     ) : (
                       <>
-                        <Label htmlFor="add-order-variant">Add a piece</Label>
+                        <Label htmlFor="add-order-variant">
+                          {t("Add a piece")}
+                        </Label>
                         <div className="flex flex-wrap gap-2">
                           <Select
                             value={newVariant}
@@ -358,10 +380,10 @@ function OrderEditor({ order }: { order: ShopOrderResponse }) {
                               <SelectValue
                                 placeholder={
                                   catalog.isPending
-                                    ? "Loading options…"
+                                    ? t("Loading options…")
                                     : unusedVariants.length
-                                      ? "Choose an available variant"
-                                      : "No more available variants"
+                                      ? t("Choose an available variant")
+                                      : t("No more available variants")
                                 }
                               />
                             </SelectTrigger>
@@ -391,7 +413,7 @@ function OrderEditor({ order }: { order: ShopOrderResponse }) {
                               setNewVariant("");
                             }}
                           >
-                            Add piece
+                            {t("Add piece")}
                           </Button>
                         </div>
                       </>
@@ -403,11 +425,11 @@ function OrderEditor({ order }: { order: ShopOrderResponse }) {
           </Frame>
           <Frame spacing="default">
             <FrameHeader>
-              <FrameTitle>Order notes</FrameTitle>
+              <FrameTitle>{t("Order notes")}</FrameTitle>
             </FrameHeader>
             <FramePanel>
               <div className="flex flex-col gap-3">
-                <Label htmlFor="order-notes">Notes</Label>
+                <Label htmlFor="order-notes">{t("Notes")}</Label>
                 <Textarea
                   id="order-notes"
                   value={notes}
@@ -424,10 +446,10 @@ function OrderEditor({ order }: { order: ShopOrderResponse }) {
                   }
                   onClick={() => update({}, allowed.editItems && itemsChanged)}
                 >
-                  {pending ? "Saving…" : "Save changes"}
+                  {pending ? t("Saving…") : t("Save changes")}
                 </Button>
                 <p className="text-xs text-muted-foreground">
-                  Existing items keep their original prices.
+                  {t("Existing items keep their original prices.")}
                 </p>
               </div>
             </FramePanel>
@@ -436,7 +458,7 @@ function OrderEditor({ order }: { order: ShopOrderResponse }) {
         <div className="flex min-w-0 flex-col gap-6">
           <Frame spacing="default">
             <FrameHeader>
-              <FrameTitle>Delivery</FrameTitle>
+              <FrameTitle>{t("Delivery")}</FrameTitle>
             </FrameHeader>
             <FramePanel>
               <address className="flex flex-col gap-2 text-sm not-italic">
@@ -455,30 +477,31 @@ function OrderEditor({ order }: { order: ShopOrderResponse }) {
           </Frame>
           <Frame spacing="default">
             <FrameHeader>
-              <FrameTitle>Payment summary</FrameTitle>
+              <FrameTitle>{t("Payment summary")}</FrameTitle>
             </FrameHeader>
             <FramePanel>
               <dl className="grid grid-cols-2 gap-3 text-sm">
-                <dt className="text-muted-foreground">Subtotal</dt>
+                <dt className="text-muted-foreground">{t("Subtotal")}</dt>
                 <dd className="text-right tabular-nums">
                   {money(order.subtotal, order.currency)}
                 </dd>
-                <dt className="text-muted-foreground">Delivery</dt>
+                <dt className="text-muted-foreground">{t("Delivery")}</dt>
                 <dd className="text-right tabular-nums">
                   {money(order.shippingFee, order.currency)}
                 </dd>
-                <dt className="font-medium">Total</dt>
+                <dt className="font-medium">{t("Total")}</dt>
                 <dd className="text-right font-medium tabular-nums">
                   {money(order.total, order.currency)}
                 </dd>
-                <dt className="text-muted-foreground">Payment</dt>
+                <dt className="text-muted-foreground">{t("Payment")}</dt>
                 <dd className="text-right">
-                  {order.paymentStatus === "PAID" ? "Paid" : "Unpaid"}
+                  {order.paymentStatus === "PAID" ? t("Paid") : t("Unpaid")}
                 </dd>
               </dl>
               <p className="mt-4 border-t pt-4 text-xs text-muted-foreground">
-                Cash on delivery. Mark paid after confirming collection or
-                remittance.
+                {t(
+                  "Cash on delivery. Mark paid after confirming collection or remittance.",
+                )}
               </p>
             </FramePanel>
           </Frame>
@@ -498,23 +521,31 @@ function OrderEditor({ order }: { order: ShopOrderResponse }) {
           <AlertDialogHeader>
             <AlertDialogTitle>
               {confirm === "archive"
-                ? "Archive this order?"
-                : "Cancel this order?"}
+                ? t("Archive this order?")
+                : t("Cancel this order?")}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {confirm === "archive"
-                ? "The order will leave the order book. Eligible unpaid items will be cancelled and their stock restored. History remains in the API."
-                : "This cancels the order and returns its items to available stock. This action cannot be reversed."}
+                ? t(
+                    "The order will leave the order book. Eligible unpaid items will be cancelled and their stock restored. History remains in the API.",
+                  )
+                : t(
+                    "This cancels the order and returns its items to available stock. This action cannot be reversed.",
+                  )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           {mutation.error && (
             <Alert variant="destructive">
-              <AlertTitle>Unable to update</AlertTitle>
-              <AlertDescription>{mutation.error.message}</AlertDescription>
+              <AlertTitle>{t("Unable to update")}</AlertTitle>
+              <AlertDescription>
+                {localizedError(mutation.error, language)}
+              </AlertDescription>
             </Alert>
           )}
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={pending}>Go back</AlertDialogCancel>
+            <AlertDialogCancel disabled={pending}>
+              {t("Go back")}
+            </AlertDialogCancel>
             <AlertDialogAction
               disabled={pending}
               onClick={(event) => {
@@ -524,10 +555,10 @@ function OrderEditor({ order }: { order: ShopOrderResponse }) {
               }}
             >
               {pending
-                ? "Updating…"
+                ? t("Updating…")
                 : confirm === "archive"
-                  ? "Archive order"
-                  : "Cancel order"}
+                  ? t("Archive order")
+                  : t("Cancel order")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

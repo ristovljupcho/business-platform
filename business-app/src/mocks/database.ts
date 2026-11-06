@@ -146,6 +146,7 @@ export function createDatabase() {
     const now = new Date().toISOString();
     const order: ShopOrderResponse = {
       ...request,
+      userId: null,
       email: request.email ?? null,
       addressLine2: request.addressLine2 ?? null,
       notes: request.notes ?? null,

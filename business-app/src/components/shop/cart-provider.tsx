@@ -12,7 +12,12 @@ import { OrderItemRequestSchema } from "@/lib/api/schemas";
 import type { OrderItemRequest } from "@/lib/api/types";
 import { changeCart } from "@/lib/shop/model";
 
-const key = "fieldwork.cart.v1";
+// Demo variant IDs can refer to different products in the real database.
+const key =
+  process.env.NODE_ENV === "development" &&
+  process.env.NEXT_PUBLIC_API_MOCKING === "enabled"
+    ? "fieldwork.cart.mock.v1"
+    : "fieldwork.cart.api.v1";
 type CartContextValue = {
   items: OrderItemRequest[];
   change: (variantId: number, quantity: number, stock: number) => void;

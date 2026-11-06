@@ -15,6 +15,8 @@ export const PaymentMethodSchema = z.enum(["CASH_ON_DELIVERY"]);
 
 export const PaymentStatusSchema = z.enum(["UNPAID", "PAID"]);
 
+export const UserRoleSchema = z.enum(["ADMIN", "USER"]);
+
 export const CategoryResponseSchema: z.ZodType<dto.CategoryResponse> = z.object(
   {
     id: z.number().int().safe(),
@@ -237,13 +239,12 @@ export const CreateShopOrderRequestSchema: z.ZodType<dto.CreateShopOrderRequest>
       .max(50),
     email: z
       .string()
+      .refine((value) => value.trim().length > 0, "Must not be blank")
       .max(254)
       .refine(
         (value) => value === "" || z.email().safeParse(value).success,
         "Invalid email",
-      )
-      .nullable()
-      .optional(),
+      ),
     addressLine1: z
       .string()
       .refine((value) => value.trim().length > 0, "Must not be blank")
@@ -290,6 +291,7 @@ export const OrderItemResponseSchema: z.ZodType<dto.OrderItemResponse> =
 export const ShopOrderResponseSchema: z.ZodType<dto.ShopOrderResponse> =
   z.object({
     id: z.number().int().safe(),
+    userId: z.number().int().safe().nullable(),
     orderNumber: z.string(),
     checkoutKey: z.string(),
     status: z.lazy(() => OrderStatusSchema),

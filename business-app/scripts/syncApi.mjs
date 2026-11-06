@@ -58,6 +58,7 @@ const nullableResponseFields = new Set([
   "ProductResponse.categoryId",
   "ProductImageResponse.variantId",
   "ShopOrderResponse.email",
+  "ShopOrderResponse.userId",
   "ShopOrderResponse.addressLine2",
   "ShopOrderResponse.notes",
 ]);
@@ -153,7 +154,7 @@ const parser = new XMLParser({
 });
 const xml = parser.parse(
   await readFile(
-    path.join(api, "resources/db/changelog/mock/mock_data.xml"),
+    path.join(api, "resources/db/changelog/mock/populate_mock_data.xml"),
     "utf8",
   ),
 );
@@ -206,6 +207,7 @@ for (const row of tables.product) {
 }
 for (const row of tables.productImage) row.variantId ??= null;
 for (const row of tables.shopOrder) {
+  row.userId ??= null;
   row.email ??= null;
   row.addressLine2 ??= null;
   row.notes ??= null;

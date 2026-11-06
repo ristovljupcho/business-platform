@@ -1,13 +1,16 @@
 "use client";
+import { useI18n } from "@/lib/i18n/provider";
 
 import { useRef, useState, type FormEvent } from "react";
+import type { ZodIssue } from "zod";
+import { validationMessage } from "@/lib/i18n/errors";
 import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Check, Banknote } from "lucide-react";
 import { shopApi } from "@/lib/api/client";
 import { CreateShopOrderRequestSchema } from "@/lib/api/schemas";
 import type { ShopOrderResponse } from "@/lib/api/types";
-import { money } from "@/lib/shop/model";
+
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -41,9 +44,10 @@ const fields = [
   },
   {
     name: "email",
-    label: "Email (optional)",
+    label: "Email",
     type: "email",
     autoComplete: "email",
+    required: true,
     maxLength: 254,
   },
   {
@@ -84,10 +88,12 @@ const fields = [
 ];
 
 export function Checkout() {
+  const { t, money, language } = useI18n();
+
   const { catalog, cart, lines, invalid } = useBag();
   const queryClient = useQueryClient();
   const checkoutKey = useRef<string | null>(null);
-  const [validation, setValidation] = useState<Record<string, string>>({});
+  const [validation, setValidation] = useState<Record<string, ZodIssue>>({});
   const [receipt, setReceipt] = useState<ShopOrderResponse>();
   const mutation = useMutation({
     mutationFn: shopApi.shopOrders.create,
@@ -110,7 +116,7 @@ export function Checkout() {
     const parsed = CreateShopOrderRequestSchema.safeParse({
       ...form,
       country: String(form.country).trim().toUpperCase(),
-      email: form.email || null,
+      email: String(form.email ?? "").trim(),
       addressLine2: form.addressLine2 || null,
       notes: form.notes || null,
       checkoutKey: checkoutKey.current,
@@ -118,10 +124,7 @@ export function Checkout() {
     });
     if (!parsed.success) {
       const errors = Object.fromEntries(
-        parsed.error.issues.map((issue) => [
-          String(issue.path[0]),
-          issue.message,
-        ]),
+        parsed.error.issues.map((issue) => [String(issue.path[0]), issue]),
       );
       setValidation(errors);
       event.currentTarget
@@ -140,44 +143,46 @@ export function Checkout() {
           <CardHeader>
             <p className="flex items-center gap-2 text-sm font-medium">
               <Check className="size-5 text-primary" aria-hidden="true" />
-              Order received
+              {t("Order received")}
             </p>
-            <CardTitle>You found your everyday.</CardTitle>
+            <CardTitle>{t("You found your everyday.")}</CardTitle>
             <CardDescription>
-              Thanks, {receipt.recipientName}. Your order is placed.
+              {t("Thanks,")} {receipt.recipientName}
+              {t(". Your order is placed.")}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-6">
             <p className="break-all text-xs text-muted-foreground">
-              Order reference: {receipt.orderNumber}
+              {t("Order reference:")} {receipt.orderNumber}
             </p>
             <dl className="grid grid-cols-2 gap-3 text-sm">
-              <dt className="text-muted-foreground">Subtotal</dt>
+              <dt className="text-muted-foreground">{t("Subtotal")}</dt>
               <dd className="text-right tabular-nums">
                 {money(receipt.subtotal, receipt.currency)}
               </dd>
-              <dt className="text-muted-foreground">Delivery</dt>
+              <dt className="text-muted-foreground">{t("Delivery")}</dt>
               <dd className="text-right tabular-nums">
                 {money(receipt.shippingFee, receipt.currency)}
               </dd>
-              <dt className="font-medium">Total due on delivery</dt>
+              <dt className="font-medium">{t("Total due on delivery")}</dt>
               <dd className="text-right font-medium tabular-nums">
                 {money(receipt.total, receipt.currency)}
               </dd>
             </dl>
             <p className="border-t pt-4 text-sm text-muted-foreground">
-              Deliver to {receipt.addressLine1}, {receipt.city},{" "}
+              {t("Deliver to")} {receipt.addressLine1}, {receipt.city},{" "}
               {receipt.postalCode}, {receipt.country}.
             </p>
             <Alert variant="success">
-              <AlertTitle>Pay when it arrives</AlertTitle>
+              <AlertTitle>{t("Pay when it arrives")}</AlertTitle>
               <AlertDescription>
-                Your payment method is cash on delivery. No online payment was
-                taken.
+                {t(
+                  "Your payment method is cash on delivery. No online payment was taken.",
+                )}
               </AlertDescription>
             </Alert>
             <Button asChild>
-              <Link href="/#collection">Back to the collection</Link>
+              <Link href="/#collection">{t("Back to the collection")}</Link>
             </Button>
           </CardContent>
         </Card>
@@ -187,11 +192,13 @@ export function Checkout() {
     <div className="site-container flex flex-col gap-8 py-10">
       <Link href="/cart" className="nav-link flex w-fit items-center gap-2">
         <ArrowLeft className="size-4" aria-hidden="true" />
-        Back to your bag
+        {t("Back to your bag")}
       </Link>
       <div className="flex flex-col gap-3 border-b pb-6">
-        <p className="section-label text-primary">02 / Delivery & payment</p>
-        <h1 className="page-heading">Make it yours.</h1>
+        <p className="section-label text-primary">
+          {t("02 / Delivery & payment")}
+        </p>
+        <h1 className="page-heading">{t("Make it yours.")}</h1>
       </div>
       {catalog.isPending ? (
         <DetailSkeleton />
@@ -199,40 +206,45 @@ export function Checkout() {
         <ErrorState error={catalog.error} retry={() => catalog.refetch()} />
       ) : lines.length === 0 ? (
         <EmptyState
-          title="Your bag is empty"
-          description="Find a favorite before heading to checkout."
+          title={t("Your bag is empty")}
+          description={t("Find a favorite before heading to checkout.")}
         />
       ) : invalid ? (
         <EmptyState
-          title="Your bag needs updating"
-          description="Availability changed. Review your pieces before placing your order."
-          action="Review bag"
+          title={t("Your bag needs updating")}
+          description={t(
+            "Availability changed. Review your pieces before placing your order.",
+          )}
+          action={t("Review bag")}
           href="/cart"
         />
       ) : (
         <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
           <Card>
             <CardHeader>
-              <CardTitle>Delivery details</CardTitle>
+              <CardTitle>{t("Delivery details")}</CardTitle>
               <CardDescription>
-                Tell us where your new favorites are going.
+                {t("Tell us where your new favorites are going.")}
               </CardDescription>
             </CardHeader>
             <CardContent>
               <form
+                noValidate
                 onSubmit={submit}
                 className="flex flex-col gap-6"
-                aria-label="Checkout"
+                aria-label={t("Checkout")}
                 aria-busy={mutation.isPending}
               >
                 <fieldset
                   disabled={mutation.isPending}
                   className="grid min-w-0 gap-4 sm:grid-cols-2"
                 >
-                  <legend className="sr-only">Recipient and address</legend>
+                  <legend className="sr-only">
+                    {t("Recipient and address")}
+                  </legend>
                   {fields.map((field) => (
                     <div key={field.name} className="flex flex-col gap-2">
-                      <Label htmlFor={field.name}>{field.label}</Label>
+                      <Label htmlFor={field.name}>{t(field.label)}</Label>
                       <Input
                         id={field.name}
                         name={field.name}
@@ -254,18 +266,22 @@ export function Checkout() {
                           role="alert"
                           className="text-xs text-destructive"
                         >
-                          {validation[field.name]}
+                          {validationMessage(validation[field.name], language)}
                         </p>
                       )}
                     </div>
                   ))}
                   <div className="flex flex-col gap-2 sm:col-span-2">
-                    <Label htmlFor="notes">Delivery notes (optional)</Label>
+                    <Label htmlFor="notes">
+                      {t("Delivery notes (optional)")}
+                    </Label>
                     <Textarea
                       id="notes"
                       name="notes"
                       maxLength={2000}
-                      placeholder="Anything that will help your delivery find you."
+                      placeholder={t(
+                        "Anything that will help your delivery find you.",
+                      )}
                     />
                   </div>
                 </fieldset>
@@ -275,9 +291,11 @@ export function Checkout() {
                     aria-hidden="true"
                   />
                   <div className="flex flex-col gap-0.5">
-                    <p className="text-sm font-medium">Cash on delivery</p>
+                    <p className="text-sm font-medium">
+                      {t("Cash on delivery")}
+                    </p>
                     <p className="text-xs text-muted-foreground">
-                      Pay the confirmed total when your order arrives.
+                      {t("Pay the confirmed total when your order arrives.")}
                     </p>
                   </div>
                 </div>
@@ -291,10 +309,12 @@ export function Checkout() {
                   />
                 )}
                 <Button type="submit" size="lg" disabled={mutation.isPending}>
-                  {mutation.isPending ? "Placing your order…" : "Place order"}
+                  {mutation.isPending
+                    ? t("Placing your order…")
+                    : t("Place order")}
                 </Button>
                 <p className="text-xs text-muted-foreground">
-                  Your order will be confirmed before completion.
+                  {t("Your order will be confirmed before completion.")}
                 </p>
               </form>
             </CardContent>
