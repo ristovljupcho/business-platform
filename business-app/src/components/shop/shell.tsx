@@ -4,8 +4,7 @@ import { useI18n } from "@/lib/i18n/provider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { useTheme } from "next-themes";
-import { Menu, Moon, ShoppingBag, Sun } from "lucide-react";
+import { Menu, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -16,8 +15,10 @@ import {
   SheetTrigger,
   SheetClose,
 } from "@/components/ui/sheet";
+import { Bag } from "./bag";
 import { useCart } from "./cart-provider";
 import { LanguageSelector } from "./language-selector";
+import { ProfileMenu } from "./profile-menu";
 import { AdminNavigation } from "@/components/admin/navigation";
 
 export function ShopShell({ children }: { children: React.ReactNode }) {
@@ -36,7 +37,10 @@ export function ShopShell({ children }: { children: React.ReactNode }) {
         <header className="border-b bg-background">
           <div className="site-container flex min-h-16 items-center justify-between gap-4">
             <p className="text-xl font-medium tracking-tight">Fieldwork</p>
-            <LanguageSelector />
+            <div className="flex items-center gap-1 sm:gap-2">
+              <LanguageSelector />
+              <ProfileMenu />
+            </div>
           </div>
         </header>
         <div className="flex flex-1 flex-col lg:flex-row">
@@ -53,12 +57,12 @@ export function ShopShell({ children }: { children: React.ReactNode }) {
 }
 
 function StorefrontShell({ children }: { children: React.ReactNode }) {
-  const { t } = useI18n();
-
+  const { t, number } = useI18n();
   const { items } = useCart();
-  const { resolvedTheme, setTheme } = useTheme();
+  const count = items.reduce((total, item) => total + item.quantity, 0);
+
   const [open, setOpen] = useState(false);
-  const count = items.reduce((sum, item) => sum + item.quantity, 0);
+  const [cartOpen, setCartOpen] = useState(false);
   const links = [
     { href: "/#collection", label: "Shop" },
     { href: "/#our-way", label: "Our story" },
@@ -92,37 +96,6 @@ function StorefrontShell({ children }: { children: React.ReactNode }) {
           </nav>
           <div className="flex items-center gap-1 sm:gap-2">
             <LanguageSelector />
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label={
-                resolvedTheme === "dark"
-                  ? t("Switch to light theme")
-                  : t("Switch to dark theme")
-              }
-              onClick={() =>
-                setTheme(resolvedTheme === "dark" ? "light" : "dark")
-              }
-            >
-              {resolvedTheme === "dark" ? (
-                <Sun aria-hidden="true" />
-              ) : (
-                <Moon aria-hidden="true" />
-              )}
-            </Button>
-            <Button asChild variant="secondary">
-              <Link
-                href="/cart"
-                aria-label={t("Shopping bag, {count} items", {
-                  count: t(String(count)),
-                })}
-              >
-                <ShoppingBag aria-hidden="true" />
-                <span className="hidden sm:inline">{t("Bag")}</span>
-                <span className="tabular-nums">({count})</span>
-              </Link>
-            </Button>
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger asChild>
                 <Button
@@ -154,6 +127,42 @@ function StorefrontShell({ children }: { children: React.ReactNode }) {
                     </SheetClose>
                   ))}
                 </nav>
+              </SheetContent>
+            </Sheet>
+            <ProfileMenu />
+            <Sheet open={cartOpen} onOpenChange={setCartOpen}>
+              <SheetTrigger asChild>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  aria-label={t("Your bag")}
+                >
+                  <ShoppingBag aria-hidden="true" />
+                  <span className="hidden sm:inline">{t("Bag")}</span>
+                </Button>
+              </SheetTrigger>
+              <SheetContent
+                side="right"
+                aria-describedby={undefined}
+                className="min-h-0 data-[side=right]:w-full data-[side=right]:sm:max-w-lg"
+                onClick={(event) => {
+                  if (
+                    event.target instanceof Element &&
+                    event.target.closest("a[href]")
+                  ) {
+                    setCartOpen(false);
+                  }
+                }}
+              >
+                <SheetHeader className="shrink-0 border-b">
+                  <SheetTitle>
+                    {t("Your bag")}{" "}
+                    <span className="tabular-nums">({number(count)})</span>
+                  </SheetTitle>
+                </SheetHeader>
+                <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+                  <Bag compact />
+                </div>
               </SheetContent>
             </Sheet>
           </div>

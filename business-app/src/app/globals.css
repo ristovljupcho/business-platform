@@ -336,3 +336,24 @@ button:focus-visible {
     }
   }
 }
+
+/* Opacity-only loading feedback also stays calm with reduced motion enabled. */
+.brand-loading {
+  animation: brand-loading 2s linear infinite;
+}
+
+@keyframes brand-loading {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-loading {
+    animation-duration: 3s;
+  }
+}

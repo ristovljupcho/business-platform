@@ -12,7 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import { flushSync } from "react-dom";
-import { Spinner } from "@/components/ui/spinner";
+import { LoadingScreen } from "@/components/shop/loading-screen";
 import { shopCurrency } from "@/lib/shop/model";
 import { translate, type Language } from "./messages";
 import { formatMoney } from "./format";
@@ -50,12 +50,15 @@ function subscribe(listener: () => void) {
 
 function setLanguage(language: Language) {
   memoryLanguage = language;
+  let persisted = true;
   try {
     localStorage.setItem(storageKey, language);
   } catch {
     /* Keep the selection for this session. */
+    persisted = false;
   }
   listeners.forEach((listener) => listener());
+  return persisted;
 }
 
 type Translator = (
@@ -94,7 +97,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     const minimumDisplay = new Promise((resolve) => setTimeout(resolve, 450));
     try {
       await nextPaint();
-      setLanguage(nextLanguage);
+      const persisted = setLanguage(nextLanguage);
       await nextPaint();
       await Promise.all([
         minimumDisplay,
@@ -104,9 +107,25 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
         ]),
       ]);
       await nextPaint();
-    } finally {
+      if (!persisted) {
+        switchingRef.current = false;
+        flushSync(() => setSwitching(false));
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+        return;
+      }
+      // Avoid restoring the old scroll position or jumping back to a URL anchor.
+      window.history.scrollRestoration = "manual";
+      window.history.replaceState(
+        window.history.state,
+        "",
+        window.location.pathname + window.location.search,
+      );
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      window.location.reload();
+    } catch (error) {
       switchingRef.current = false;
       flushSync(() => setSwitching(false));
+      throw error;
     }
   }, []);
   const t = useCallback<Translator>(
@@ -155,20 +174,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       <div inert={switching} aria-busy={switching}>
         {children}
       </div>
-      {switching && (
-        // This is a blocking loading status, not a dismissible modal or dialog.
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-3 bg-background text-foreground"
-        >
-          <Spinner
-            aria-hidden="true"
-            className="size-8 text-primary motion-reduce:animate-none"
-          />
-          <span className="text-sm font-medium">{t("Changing language…")}</span>
-        </div>
-      )}
+      {switching && <LoadingScreen label={t("Changing language…")} />}
     </I18nContext.Provider>
   );
 }

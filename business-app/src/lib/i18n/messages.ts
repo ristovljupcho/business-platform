@@ -6,6 +6,16 @@ export const languages = [
 
 // English messages are the keys, keeping the source copy readable and fallback explicit.
 export const macedonian: Record<string, string> = {
+  Appearance: "Изглед",
+  Light: "Светла",
+  Dark: "Темна",
+  System: "Според системот",
+  "Account menu": "Корисничко мени",
+  "View profile": "Види профил",
+  "Sign out": "Одјави се",
+  Login: "Најави се",
+  "Account features will be available soon.":
+    "Корисничките функции ќе бидат достапни наскоро.",
   "Admin navigation": "Административна навигација",
   "Collapse navigation": "Собери ја навигацијата",
   "Expand navigation": "Прошири ја навигацијата",

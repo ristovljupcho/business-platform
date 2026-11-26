@@ -2,27 +2,15 @@
 import { useI18n } from "@/lib/i18n/provider";
 
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Banknote, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useCatalog } from "@/lib/shop/queries";
 import { subtotal } from "@/lib/shop/model";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardContent,
-  CardFooter,
-} from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Alert, AlertTitle, AlertDescription } from "@/components/reui/alert";
 import { useCart } from "./cart-provider";
-import {
-  DetailSkeleton,
-  EmptyState,
-  ErrorState,
-  ProductPhoto,
-  Quantity,
-} from "./common";
+import { DetailSkeleton, ErrorState, ProductPhoto, Quantity } from "./common";
 
 export function useBag() {
   const catalog = useCatalog();
@@ -87,15 +75,6 @@ export function BagSummary({ checkout = false }: { checkout?: boolean }) {
           <span className="text-muted-foreground">{t("Subtotal")}</span>
           <span className="font-medium tabular-nums">{money(total)}</span>
         </div>
-        <div className="flex justify-between gap-4 text-xs text-muted-foreground">
-          <span>{t("Delivery")}</span>
-          <span>{t("Confirmed with your order")}</span>
-        </div>
-        <p className="border-t pt-4 text-xs leading-relaxed text-muted-foreground">
-          {t(
-            "Final prices and delivery charges are confirmed when your order is placed.",
-          )}
-        </p>
         {!checkout && (
           <Button asChild={!invalid} disabled={invalid} size="lg">
             {invalid ? (
@@ -109,47 +88,64 @@ export function BagSummary({ checkout = false }: { checkout?: boolean }) {
           </Button>
         )}
       </CardContent>
-      <CardFooter>
-        <p className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Banknote className="size-4" aria-hidden="true" />
-          {t("Pay cash on delivery")}
-        </p>
-      </CardFooter>
     </Card>
   );
 }
 
-export function Bag() {
+export function Bag({ compact = false }: { compact?: boolean }) {
   const { t, money, option } = useI18n();
 
   const { catalog, cart, lines, invalid } = useBag();
   return (
-    <div className="site-container flex flex-col gap-8 py-10">
-      <Link
-        href="/#collection"
-        className="nav-link flex w-fit items-center gap-2"
-      >
-        <ArrowLeft className="size-4" aria-hidden="true" />
-        {t("Keep exploring")}
-      </Link>
-      <div className="flex flex-col gap-3 border-b pb-6">
-        <p className="section-label text-primary">{t("01 / Shopping bag")}</p>
-        <h1 className="page-heading">{t("Good choices.")}</h1>
-      </div>
+    <div
+      className={
+        compact
+          ? "flex flex-1 flex-col gap-6 px-4 py-6"
+          : "site-container flex flex-col gap-8 py-10"
+      }
+    >
+      {!compact && (
+        <>
+          <Link
+            href="/#collection"
+            className="nav-link flex w-fit items-center gap-2"
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            {t("Keep exploring")}
+          </Link>
+          <div className="flex flex-col gap-3 border-b pb-6">
+            <h1 className="page-heading">{t("Your bag")}</h1>
+          </div>
+        </>
+      )}
       {catalog.isPending ? (
         <DetailSkeleton />
       ) : catalog.error ? (
         <ErrorState error={catalog.error} retry={() => catalog.refetch()} />
       ) : lines.length === 0 ? (
-        <EmptyState
-          title={t("Room for a new favorite")}
-          description={t(
-            "Your bag is empty. Find something that feels like you.",
-          )}
-        />
+        <div
+          className={
+            compact
+              ? "flex flex-1 flex-col items-center justify-center gap-4 text-center"
+              : "flex flex-col items-start gap-4"
+          }
+        >
+          <p role="status" className="text-muted-foreground">
+            {t("Your bag is empty")}
+          </p>
+          <Button asChild>
+            <Link href="/#collection">{t("Explore collection")}</Link>
+          </Button>
+        </div>
       ) : (
         <>
-          <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
+          <div
+            className={
+              compact
+                ? "grid items-start gap-6"
+                : "grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]"
+            }
+          >
             <div className="flex min-w-0 flex-col gap-4">
               {invalid && (
                 <Alert variant="warning" role="alert">

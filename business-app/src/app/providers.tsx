@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
-import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingScreen } from "@/components/shop/loading-screen";
 import { CartProvider } from "@/components/shop/cart-provider";
 import { LanguageProvider, useI18n } from "@/lib/i18n/provider";
 
@@ -15,8 +15,8 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider
       attribute="class"
-      defaultTheme="light"
-      enableSystem={false}
+      defaultTheme="system"
+      enableSystem
       disableTransitionOnChange
     >
       <LanguageProvider>
@@ -64,19 +64,7 @@ function DataProviders({ children }: { children: ReactNode }) {
     );
   }
   if (!ready) {
-    return (
-      <div
-        role="status"
-        aria-label={t("Loading shop")}
-        className="site-container flex flex-col gap-8 py-8"
-      >
-        <Skeleton className="h-16 w-full" />
-        <div className="grid gap-8 md:grid-cols-2">
-          <Skeleton className="h-96 w-full" />
-          <Skeleton className="h-96 w-full" />
-        </div>
-      </div>
-    );
+    return <LoadingScreen label={t("Loading shop")} />;
   }
 
   return (
