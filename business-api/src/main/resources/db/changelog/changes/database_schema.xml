@@ -260,15 +260,18 @@
     <changeSet id="renameShopOrderToOrder" author="businessPlatform" dbms="postgresql">
         <sql>ALTER TABLE IF EXISTS shop.shop_order RENAME TO "order";</sql>
     </changeSet>
-    <!-- Creates the order table. -->
+    <changeSet id="renameOrderToOrders" author="businessPlatform" dbms="postgresql">
+        <sql>ALTER TABLE IF EXISTS shop."order" RENAME TO orders;</sql>
+    </changeSet>
+    <!-- Creates the orders table. -->
     <changeSet id="createShopOrder" author="businessPlatform" dbms="postgresql" runAlways="true" runOnChange="true" logicalFilePath="db/changelog/changes/create_shop_order.xml">
         <preConditions onFail="MARK_RAN" onError="HALT">
             <not>
-                <tableExists schemaName="shop" tableName="order" />
+                <tableExists schemaName="shop" tableName="orders" />
             </not>
         </preConditions>
 
-        <createTable schemaName="shop" tableName="order">
+        <createTable schemaName="shop" tableName="orders">
             <column name="id" type="BIGINT" autoIncrement="true" generationType="BY DEFAULT">
                 <constraints primaryKey="true" nullable="false" />
             </column>
@@ -340,17 +343,17 @@
             </column>
         </createTable>
 
-        <addUniqueConstraint schemaName="shop" tableName="order" columnNames="order_number" constraintName="order_number_unique" />
+        <addUniqueConstraint schemaName="shop" tableName="orders" columnNames="order_number" constraintName="order_number_unique" />
 
-        <addUniqueConstraint schemaName="shop" tableName="order" columnNames="checkout_key" constraintName="order_checkout_key_unique" />
+        <addUniqueConstraint schemaName="shop" tableName="orders" columnNames="checkout_key" constraintName="order_checkout_key_unique" />
 
-        <createIndex schemaName="shop" tableName="order" indexName="order_visible_index">
+        <createIndex schemaName="shop" tableName="orders" indexName="order_visible_index">
             <column name="archived" />
             <column name="id" />
         </createIndex>
 
         <sql><![CDATA[
-            ALTER TABLE shop."order"
+            ALTER TABLE shop.orders
                 ADD CONSTRAINT order_status_valid CHECK (status IN ('PLACED','CONFIRMED','COMPLETED','CANCELLED')),
                 ADD CONSTRAINT order_payment_method_valid CHECK ("payment_method" = 'CASH_ON_DELIVERY'),
                 ADD CONSTRAINT order_payment_status_valid CHECK ("payment_status" IN ('UNPAID','PAID')),
@@ -408,7 +411,7 @@
 
         <addUniqueConstraint schemaName="shop" tableName="order_item" columnNames="order_id,variant_id" constraintName="order_variant_unique" />
 
-        <addForeignKeyConstraint baseTableSchemaName="shop" baseTableName="order_item" baseColumnNames="order_id" referencedTableSchemaName="shop" referencedTableName="order" referencedColumnNames="id" constraintName="item_order_foreign_key" onDelete="RESTRICT" />
+        <addForeignKeyConstraint baseTableSchemaName="shop" baseTableName="order_item" baseColumnNames="order_id" referencedTableSchemaName="shop" referencedTableName="orders" referencedColumnNames="id" constraintName="item_order_foreign_key" onDelete="RESTRICT" />
 
         <addForeignKeyConstraint baseTableSchemaName="shop" baseTableName="order_item" baseColumnNames="variant_id" referencedTableSchemaName="shop" referencedTableName="product_variant" referencedColumnNames="id" constraintName="item_variant_foreign_key" onDelete="RESTRICT" />
 
@@ -422,21 +425,21 @@
                 ADD CONSTRAINT item_amounts_valid CHECK ("unit_price" >= 0 AND "line_total" = "unit_price" * quantity);
         ]]></sql>
     </changeSet>
-    <!-- Adds the optional user reference to the order table. -->
+    <!-- Adds the optional user reference to the orders table. -->
     <changeSet id="addShopOrderUser" author="businessPlatform" dbms="postgresql" runAlways="true" runOnChange="true" logicalFilePath="db/changelog/changes/add_shop_order_user.xml">
         <preConditions onFail="MARK_RAN" onError="HALT">
             <not>
-                <columnExists schemaName="shop" tableName="order" columnName="user_id" />
+                <columnExists schemaName="shop" tableName="orders" columnName="user_id" />
             </not>
         </preConditions>
 
-        <addColumn schemaName="shop" tableName="order">
+        <addColumn schemaName="shop" tableName="orders">
             <column name="user_id" type="BIGINT" />
         </addColumn>
 
-        <addForeignKeyConstraint baseTableSchemaName="shop" baseTableName="order" baseColumnNames="user_id" referencedTableSchemaName="shop" referencedTableName="users" referencedColumnNames="id" constraintName="order_user_foreign_key" onDelete="RESTRICT" />
+        <addForeignKeyConstraint baseTableSchemaName="shop" baseTableName="orders" baseColumnNames="user_id" referencedTableSchemaName="shop" referencedTableName="users" referencedColumnNames="id" constraintName="order_user_foreign_key" onDelete="RESTRICT" />
 
-        <createIndex schemaName="shop" tableName="order" indexName="order_user_index">
+        <createIndex schemaName="shop" tableName="orders" indexName="order_user_index">
             <column name="user_id" />
         </createIndex>
     </changeSet>

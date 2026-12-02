@@ -26,7 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "\"order\"", schema = "shop")
+@Table(name = "orders", schema = "shop")
 @Getter
 @Setter
 @NoArgsConstructor

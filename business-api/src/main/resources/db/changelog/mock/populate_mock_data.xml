@@ -267,9 +267,9 @@
 
     <changeSet id="mockShopOrder" author="businessPlatform" dbms="postgresql" context="@mock" runAlways="true" runOnChange="true">
         <preConditions onFail="MARK_RAN" onError="HALT">
-            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM shop."order" WHERE order_number LIKE 'MOCK-%'</sqlCheck>
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM shop.orders WHERE order_number LIKE 'MOCK-%'</sqlCheck>
         </preConditions>
-        <insert schemaName="shop" tableName="order">
+        <insert schemaName="shop" tableName="orders">
             <column name="order_number" value="MOCK-1001"/>
             <column name="status" value="PLACED"/>
             <column name="payment_status" value="UNPAID"/>
@@ -290,7 +290,7 @@
             <column name="archived" valueBoolean="false"/>
         </insert>
 
-        <insert schemaName="shop" tableName="order">
+        <insert schemaName="shop" tableName="orders">
             <column name="order_number" value="MOCK-1002"/>
             <column name="status" value="CONFIRMED"/>
             <column name="payment_status" value="UNPAID"/>
@@ -311,7 +311,7 @@
             <column name="archived" valueBoolean="false"/>
         </insert>
 
-        <insert schemaName="shop" tableName="order">
+        <insert schemaName="shop" tableName="orders">
             <column name="order_number" value="MOCK-1003"/>
             <column name="status" value="COMPLETED"/>
             <column name="payment_status" value="UNPAID"/>
@@ -332,7 +332,7 @@
             <column name="archived" valueBoolean="false"/>
         </insert>
 
-        <insert schemaName="shop" tableName="order">
+        <insert schemaName="shop" tableName="orders">
             <column name="order_number" value="MOCK-1004"/>
             <column name="status" value="COMPLETED"/>
             <column name="payment_status" value="PAID"/>
@@ -353,7 +353,7 @@
             <column name="archived" valueBoolean="false"/>
         </insert>
 
-        <insert schemaName="shop" tableName="order">
+        <insert schemaName="shop" tableName="orders">
             <column name="order_number" value="MOCK-1005"/>
             <column name="status" value="CANCELLED"/>
             <column name="payment_status" value="UNPAID"/>
@@ -378,7 +378,7 @@
     <!-- Link both newly inserted orders and orders from an earlier mock run. -->
     <changeSet id="linkMockShopOrderUsers" author="businessPlatform" dbms="postgresql" context="@mock" runAlways="true" runOnChange="true">
         <sql><![CDATA[
-            UPDATE shop."order" AS orders
+            UPDATE shop.orders AS orders
             SET user_id = users.id
             FROM (VALUES
                 ('MOCK-1001', 'mock-checkout-1', 'mock-customer-one@example.com'),
@@ -393,10 +393,10 @@
 
     <changeSet id="mockOrderItem" author="businessPlatform" dbms="postgresql" context="@mock" runAlways="true" runOnChange="true">
         <preConditions onFail="MARK_RAN" onError="HALT">
-            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM shop.order_item WHERE order_id IN (SELECT id FROM shop."order" WHERE order_number LIKE 'MOCK-%')</sqlCheck>
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM shop.order_item WHERE order_id IN (SELECT id FROM shop.orders WHERE order_number LIKE 'MOCK-%')</sqlCheck>
         </preConditions>
         <insert schemaName="shop" tableName="order_item">
-            <column name="order_id" valueComputed="(SELECT id FROM shop.&quot;order&quot; WHERE &quot;order_number&quot; = 'MOCK-1001')"/>
+            <column name="order_id" valueComputed="(SELECT id FROM shop.orders WHERE &quot;order_number&quot; = 'MOCK-1001')"/>
             <column name="variant_id" valueComputed="(SELECT id FROM shop.&quot;product_variant&quot; WHERE &quot;sku&quot; = 'MOCK-BEAD-20-BLUE')"/>
             <column name="product_name" value="Glass bead bracelet"/>
             <column name="variant_description" value="20 cm / Blue"/>
@@ -407,7 +407,7 @@
         </insert>
 
         <insert schemaName="shop" tableName="order_item">
-            <column name="order_id" valueComputed="(SELECT id FROM shop.&quot;order&quot; WHERE &quot;order_number&quot; = 'MOCK-1001')"/>
+            <column name="order_id" valueComputed="(SELECT id FROM shop.orders WHERE &quot;order_number&quot; = 'MOCK-1001')"/>
             <column name="variant_id" valueComputed="(SELECT id FROM shop.&quot;product_variant&quot; WHERE &quot;sku&quot; = 'MOCK-PENDANT-50-BLACK')"/>
             <column name="product_name" value="Wire-wrapped pendant necklace"/>
             <column name="variant_description" value="50 cm / Black"/>
@@ -418,7 +418,7 @@
         </insert>
 
         <insert schemaName="shop" tableName="order_item">
-            <column name="order_id" valueComputed="(SELECT id FROM shop.&quot;order&quot; WHERE &quot;order_number&quot; = 'MOCK-1002')"/>
+            <column name="order_id" valueComputed="(SELECT id FROM shop.orders WHERE &quot;order_number&quot; = 'MOCK-1002')"/>
             <column name="variant_id" valueComputed="(SELECT id FROM shop.&quot;product_variant&quot; WHERE &quot;sku&quot; = 'MOCK-PENDANT-45-SILVER')"/>
             <column name="product_name" value="Wire-wrapped pendant necklace"/>
             <column name="variant_description" value="45 cm / Silver"/>
@@ -429,7 +429,7 @@
         </insert>
 
         <insert schemaName="shop" tableName="order_item">
-            <column name="order_id" valueComputed="(SELECT id FROM shop.&quot;order&quot; WHERE &quot;order_number&quot; = 'MOCK-1003')"/>
+            <column name="order_id" valueComputed="(SELECT id FROM shop.orders WHERE &quot;order_number&quot; = 'MOCK-1003')"/>
             <column name="variant_id" valueComputed="(SELECT id FROM shop.&quot;product_variant&quot; WHERE &quot;sku&quot; = 'MOCK-BEAD-16-GREEN')"/>
             <column name="product_name" value="Glass bead bracelet"/>
             <column name="variant_description" value="16 cm / Green"/>
@@ -440,7 +440,7 @@
         </insert>
 
         <insert schemaName="shop" tableName="order_item">
-            <column name="order_id" valueComputed="(SELECT id FROM shop.&quot;order&quot; WHERE &quot;order_number&quot; = 'MOCK-1004')"/>
+            <column name="order_id" valueComputed="(SELECT id FROM shop.orders WHERE &quot;order_number&quot; = 'MOCK-1004')"/>
             <column name="variant_id" valueComputed="(SELECT id FROM shop.&quot;product_variant&quot; WHERE &quot;sku&quot; = 'MOCK-PEARL-30-WHITE')"/>
             <column name="product_name" value="Freshwater pearl earrings"/>
             <column name="variant_description" value="30 mm / White"/>
@@ -451,7 +451,7 @@
         </insert>
 
         <insert schemaName="shop" tableName="order_item">
-            <column name="order_id" valueComputed="(SELECT id FROM shop.&quot;order&quot; WHERE &quot;order_number&quot; = 'MOCK-1005')"/>
+            <column name="order_id" valueComputed="(SELECT id FROM shop.orders WHERE &quot;order_number&quot; = 'MOCK-1005')"/>
             <column name="variant_id" valueComputed="(SELECT id FROM shop.&quot;product_variant&quot; WHERE &quot;sku&quot; = 'MOCK-CLAY-STUD-DEFAULT')"/>
             <column name="product_name" value="Polymer clay stud earrings"/>
             <column name="variant_description" value=" / "/>

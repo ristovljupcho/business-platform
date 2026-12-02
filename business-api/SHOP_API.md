@@ -140,8 +140,8 @@ All entities inherit audit fields and optimistic locking from `AbstractEntity`.
 
 Table-creation changesets use `runAlways`, `runOnChange`, and a table-existence
 precondition. On startup, missing tables are created and existing tables are skipped.
-Liquibase renames an existing `shop.shop_order` table to `shop."order"` in place,
-preserving rows and foreign keys. Fresh databases create `shop."order"` directly.
+Liquibase renames existing `shop.shop_order` or `shop."order"` tables to `shop.orders`
+in place, preserving rows and foreign keys. Fresh databases create `shop.orders` directly.
 The order-user changeset adds the nullable foreign key and index when needed.
 
 Drop dependent tables together when foreign keys require it. Dropping a referenced
@@ -197,4 +197,3 @@ camelCase. Database objects and Liquibase filenames use snake_case; Markdown
 filenames use uppercase.
 
 Creation changesets directly define the current snake_case database structure.
-Raw SQL must quote `"order"` because `ORDER` is a PostgreSQL keyword.

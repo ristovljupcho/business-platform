@@ -16,7 +16,7 @@ class ShopChangelogTests {
         Document document = read("changes/database_schema.xml");
 
         for (String table : List.of(
-                "users", "category", "product", "product_variant", "product_image", "order", "order_item",
+                "users", "category", "product", "product_variant", "product_image", "orders", "order_item",
                 "billing_address")) {
             var createTables = document.getElementsByTagName("createTable");
             Element changeSet = null;
