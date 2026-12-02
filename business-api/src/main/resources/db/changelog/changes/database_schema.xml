@@ -1,0 +1,491 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        objectQuotingStrategy="QUOTE_ALL_OBJECTS"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+         https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!-- Creates the shop schema. -->
+    <changeSet id="createShopSchema" author="businessPlatform" dbms="postgresql" runAlways="true" runOnChange="true" logicalFilePath="db/changelog/changes/create_shop_schema.xml">
+        <sql>CREATE SCHEMA IF NOT EXISTS shop;</sql>
+    </changeSet>
+    <!-- Creates the users table. -->
+    <changeSet id="createAppUser" author="businessPlatform" dbms="postgresql" runAlways="true" runOnChange="true" logicalFilePath="db/changelog/changes/create_app_user.xml">
+        <preConditions onFail="MARK_RAN" onError="HALT">
+            <not>
+                <tableExists schemaName="shop" tableName="users" />
+            </not>
+        </preConditions>
+
+        <createTable schemaName="shop" tableName="users">
+            <column name="id" type="BIGINT" autoIncrement="true" generationType="BY DEFAULT">
+                <constraints primaryKey="true" nullable="false" />
+            </column>
+            <column name="name" type="VARCHAR(200)">
+                <constraints nullable="false" />
+            </column>
+            <column name="email" type="VARCHAR(254)">
+                <constraints nullable="false" />
+            </column>
+            <column name="role" type="VARCHAR(20)" defaultValue="USER">
+                <constraints nullable="false" />
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false" />
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false" />
+            </column>
+            <column name="version" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false" />
+            </column>
+        </createTable>
+
+        <sql><![CDATA[
+            CREATE UNIQUE INDEX users_email_unique ON shop.users (lower(trim(email)));
+            ALTER TABLE shop.users
+                ADD CONSTRAINT users_name_not_blank CHECK (length(trim(name)) > 0),
+                ADD CONSTRAINT users_email_not_blank CHECK (length(trim(email)) > 0),
+                ADD CONSTRAINT users_role_valid CHECK (role IN ('ADMIN', 'USER'));
+        ]]></sql>
+    </changeSet>
+    <!-- Creates the category table. -->
+    <changeSet id="createCategory" author="businessPlatform" dbms="postgresql" runAlways="true" runOnChange="true" logicalFilePath="db/changelog/changes/create_category.xml">
+        <preConditions onFail="MARK_RAN" onError="HALT">
+            <not>
+                <tableExists schemaName="shop" tableName="category" />
+            </not>
+        </preConditions>
+
+        <createTable schemaName="shop" tableName="category">
+            <column name="id" type="BIGINT" autoIncrement="true" generationType="BY DEFAULT">
+                <constraints primaryKey="true" nullable="false" />
+            </column>
+            <column name="name" type="VARCHAR(200)">
+                <constraints nullable="false" />
+            </column>
+            <column name="slug" type="VARCHAR(200)">
+                <constraints nullable="false" />
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false" />
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false" />
+            </column>
+            <column name="version" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false" />
+            </column>
+        </createTable>
+
+        <addUniqueConstraint schemaName="shop" tableName="category" columnNames="slug" constraintName="category_slug_unique" />
+
+        <sql><![CDATA[
+            ALTER TABLE shop.category
+                ADD CONSTRAINT category_name_not_blank CHECK (length(trim(name)) > 0),
+                ADD CONSTRAINT category_slug_format CHECK (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$');
+        ]]></sql>
+    </changeSet>
+    <!-- Creates the product table. -->
+    <changeSet id="createProduct" author="businessPlatform" dbms="postgresql" runAlways="true" runOnChange="true" logicalFilePath="db/changelog/changes/create_product.xml">
+        <preConditions onFail="MARK_RAN" onError="HALT">
+            <not>
+                <tableExists schemaName="shop" tableName="product" />
+            </not>
+        </preConditions>
+
+        <createTable schemaName="shop" tableName="product">
+            <column name="id" type="BIGINT" autoIncrement="true" generationType="BY DEFAULT">
+                <constraints primaryKey="true" nullable="false" />
+            </column>
+            <column name="name" type="VARCHAR(200)">
+                <constraints nullable="false" />
+            </column>
+            <column name="slug" type="VARCHAR(200)">
+                <constraints nullable="false" unique="true" />
+            </column>
+            <column name="description" type="TEXT" />
+            <column name="status" type="VARCHAR(20)" defaultValue="DRAFT">
+                <constraints nullable="false" />
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false" />
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false" />
+            </column>
+            <column name="version" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false" />
+            </column>
+            <column name="category_id" type="BIGINT" />
+        </createTable>
+        <!-- PostgreSQL checks use SQL because the community XML changes lack addCheckConstraint. -->
+        <sql>
+            ALTER TABLE shop.product
+                ADD CONSTRAINT product_name_not_blank CHECK (length(trim(name)) &gt; 0),
+                ADD CONSTRAINT product_slug_format CHECK (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+                ADD CONSTRAINT product_status_valid CHECK (status IN ('DRAFT', 'ACTIVE', 'ARCHIVED'));
+        </sql>
+
+        <addForeignKeyConstraint baseTableSchemaName="shop" baseTableName="product" baseColumnNames="category_id" referencedTableSchemaName="shop" referencedTableName="category" referencedColumnNames="id" constraintName="product_category_foreign_key" onDelete="RESTRICT" />
+
+        <createIndex schemaName="shop" tableName="product" indexName="product_category_index">
+            <column name="category_id" />
+        </createIndex>
+    </changeSet>
+    <!-- Creates the product_variant table. -->
+    <changeSet id="createProductVariant" author="businessPlatform" dbms="postgresql" runAlways="true" runOnChange="true" logicalFilePath="db/changelog/changes/create_product_variant.xml">
+        <preConditions onFail="MARK_RAN" onError="HALT">
+            <not>
+                <tableExists schemaName="shop" tableName="product_variant" />
+            </not>
+        </preConditions>
+
+        <createTable schemaName="shop" tableName="product_variant">
+            <column name="id" type="BIGINT" autoIncrement="true" generationType="BY DEFAULT">
+                <constraints primaryKey="true" nullable="false" />
+            </column>
+            <column name="product_id" type="BIGINT">
+                <constraints nullable="false" />
+            </column>
+            <column name="sku" type="VARCHAR(100)">
+                <constraints nullable="false" />
+            </column>
+            <column name="size" type="VARCHAR(50)" defaultValue="">
+                <constraints nullable="false" />
+            </column>
+            <column name="color" type="VARCHAR(50)" defaultValue="">
+                <constraints nullable="false" />
+            </column>
+            <column name="price" type="NUMERIC(19,2)">
+                <constraints nullable="false" />
+            </column>
+            <column name="stock_quantity" type="INTEGER" defaultValueNumeric="0">
+                <constraints nullable="false" />
+            </column>
+            <column name="active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false" />
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false" />
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false" />
+            </column>
+            <column name="version" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false" />
+            </column>
+        </createTable>
+
+        <addUniqueConstraint schemaName="shop" tableName="product_variant" columnNames="sku" constraintName="variant_sku_unique" />
+
+        <addUniqueConstraint schemaName="shop" tableName="product_variant" columnNames="product_id,size,color" constraintName="variant_combination_unique" />
+
+        <addUniqueConstraint schemaName="shop" tableName="product_variant" columnNames="id,product_id" constraintName="variant_product_identity_unique" />
+
+        <addForeignKeyConstraint baseTableSchemaName="shop" baseTableName="product_variant" baseColumnNames="product_id" referencedTableSchemaName="shop" referencedTableName="product" referencedColumnNames="id" constraintName="variant_product_foreign_key" onDelete="RESTRICT" />
+
+        <createIndex schemaName="shop" tableName="product_variant" indexName="variant_product_index">
+            <column name="product_id" />
+            <column name="active" />
+        </createIndex>
+
+        <sql><![CDATA[
+            ALTER TABLE shop."product_variant"
+                ADD CONSTRAINT variant_sku_not_blank CHECK (length(trim(sku)) > 0),
+                ADD CONSTRAINT variant_price_not_negative CHECK (price >= 0),
+                ADD CONSTRAINT variant_stock_not_negative CHECK ("stock_quantity" >= 0);
+        ]]></sql>
+    </changeSet>
+    <!-- Creates the product_image table. -->
+    <changeSet id="createProductImage" author="businessPlatform" dbms="postgresql" runAlways="true" runOnChange="true" logicalFilePath="db/changelog/changes/create_product_image.xml">
+        <preConditions onFail="MARK_RAN" onError="HALT">
+            <not>
+                <tableExists schemaName="shop" tableName="product_image" />
+            </not>
+        </preConditions>
+
+        <createTable schemaName="shop" tableName="product_image">
+            <column name="id" type="BIGINT" autoIncrement="true" generationType="BY DEFAULT">
+                <constraints primaryKey="true" nullable="false" />
+            </column>
+            <column name="product_id" type="BIGINT">
+                <constraints nullable="false" />
+            </column>
+            <column name="variant_id" type="BIGINT">
+                <constraints nullable="true" />
+            </column>
+            <column name="url" type="VARCHAR(2048)">
+                <constraints nullable="false" />
+            </column>
+            <column name="alt_text" type="VARCHAR(300)">
+                <constraints nullable="false" />
+            </column>
+            <column name="sort_order" type="INTEGER" defaultValueNumeric="0">
+                <constraints nullable="false" />
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false" />
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false" />
+            </column>
+            <column name="version" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false" />
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint baseTableSchemaName="shop" baseTableName="product_image" baseColumnNames="product_id" referencedTableSchemaName="shop" referencedTableName="product" referencedColumnNames="id" constraintName="image_product_foreign_key" onDelete="RESTRICT" />
+
+        <addForeignKeyConstraint baseTableSchemaName="shop" baseTableName="product_image" baseColumnNames="variant_id,product_id" referencedTableSchemaName="shop" referencedTableName="product_variant" referencedColumnNames="id,product_id" constraintName="image_variant_product_foreign_key" onDelete="RESTRICT" />
+
+        <createIndex schemaName="shop" tableName="product_image" indexName="image_product_sort_index">
+            <column name="product_id" />
+            <column name="sort_order" />
+        </createIndex>
+
+        <createIndex schemaName="shop" tableName="product_image" indexName="image_variant_index">
+            <column name="variant_id" />
+            <column name="product_id" />
+        </createIndex>
+
+        <sql><![CDATA[
+            ALTER TABLE shop."product_image"
+                ADD CONSTRAINT image_sort_not_negative CHECK ("sort_order" >= 0),
+                ADD CONSTRAINT image_alt_text_not_blank CHECK (length(trim("alt_text")) > 0),
+                ADD CONSTRAINT image_url_format CHECK (url ~ '^https?://[^[:space:]]+$');
+        ]]></sql>
+    </changeSet>
+    <!-- Renames the existing table before the fresh-install creation check. -->
+    <changeSet id="renameShopOrderToOrder" author="businessPlatform" dbms="postgresql">
+        <sql>ALTER TABLE IF EXISTS shop.shop_order RENAME TO "order";</sql>
+    </changeSet>
+    <!-- Creates the order table. -->
+    <changeSet id="createShopOrder" author="businessPlatform" dbms="postgresql" runAlways="true" runOnChange="true" logicalFilePath="db/changelog/changes/create_shop_order.xml">
+        <preConditions onFail="MARK_RAN" onError="HALT">
+            <not>
+                <tableExists schemaName="shop" tableName="order" />
+            </not>
+        </preConditions>
+
+        <createTable schemaName="shop" tableName="order">
+            <column name="id" type="BIGINT" autoIncrement="true" generationType="BY DEFAULT">
+                <constraints primaryKey="true" nullable="false" />
+            </column>
+            <column name="order_number" type="VARCHAR(40)">
+                <constraints nullable="false" />
+            </column>
+            <column name="checkout_key" type="VARCHAR(100)">
+                <constraints nullable="false" />
+            </column>
+            <column name="status" type="VARCHAR(20)" defaultValue="PLACED">
+                <constraints nullable="false" />
+            </column>
+            <column name="payment_method" type="VARCHAR(30)" defaultValue="CASH_ON_DELIVERY">
+                <constraints nullable="false" />
+            </column>
+            <column name="payment_status" type="VARCHAR(20)" defaultValue="UNPAID">
+                <constraints nullable="false" />
+            </column>
+            <column name="currency" type="VARCHAR(3)">
+                <constraints nullable="false" />
+            </column>
+            <column name="subtotal" type="NUMERIC(19,2)">
+                <constraints nullable="false" />
+            </column>
+            <column name="shipping_fee" type="NUMERIC(19,2)">
+                <constraints nullable="false" />
+            </column>
+            <column name="total" type="NUMERIC(19,2)">
+                <constraints nullable="false" />
+            </column>
+            <column name="recipient_name" type="VARCHAR(200)">
+                <constraints nullable="false" />
+            </column>
+            <column name="phone" type="VARCHAR(50)">
+                <constraints nullable="false" />
+            </column>
+            <column name="email" type="VARCHAR(254)">
+                <constraints nullable="true" />
+            </column>
+            <column name="address_line1" type="VARCHAR(300)">
+                <constraints nullable="false" />
+            </column>
+            <column name="address_line2" type="VARCHAR(300)">
+                <constraints nullable="true" />
+            </column>
+            <column name="city" type="VARCHAR(100)">
+                <constraints nullable="false" />
+            </column>
+            <column name="postal_code" type="VARCHAR(20)">
+                <constraints nullable="false" />
+            </column>
+            <column name="country" type="VARCHAR(2)">
+                <constraints nullable="false" />
+            </column>
+            <column name="notes" type="VARCHAR(2000)">
+                <constraints nullable="true" />
+            </column>
+            <column name="archived" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false" />
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false" />
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false" />
+            </column>
+            <column name="version" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false" />
+            </column>
+        </createTable>
+
+        <addUniqueConstraint schemaName="shop" tableName="order" columnNames="order_number" constraintName="order_number_unique" />
+
+        <addUniqueConstraint schemaName="shop" tableName="order" columnNames="checkout_key" constraintName="order_checkout_key_unique" />
+
+        <createIndex schemaName="shop" tableName="order" indexName="order_visible_index">
+            <column name="archived" />
+            <column name="id" />
+        </createIndex>
+
+        <sql><![CDATA[
+            ALTER TABLE shop."order"
+                ADD CONSTRAINT order_status_valid CHECK (status IN ('PLACED','CONFIRMED','COMPLETED','CANCELLED')),
+                ADD CONSTRAINT order_payment_method_valid CHECK ("payment_method" = 'CASH_ON_DELIVERY'),
+                ADD CONSTRAINT order_payment_status_valid CHECK ("payment_status" IN ('UNPAID','PAID')),
+                ADD CONSTRAINT order_currency_valid CHECK (currency ~ '^[A-Z]{3}$'),
+                ADD CONSTRAINT order_amounts_valid CHECK (subtotal >= 0 AND "shipping_fee" >= 0 AND total = subtotal + "shipping_fee"),
+                ADD CONSTRAINT order_paid_state_valid CHECK ("payment_status" != 'PAID' OR status = 'COMPLETED');
+        ]]></sql>
+    </changeSet>
+    <!-- Creates the order_item table. -->
+    <changeSet id="createOrderItem" author="businessPlatform" dbms="postgresql" runAlways="true" runOnChange="true" logicalFilePath="db/changelog/changes/create_order_item.xml">
+        <preConditions onFail="MARK_RAN" onError="HALT">
+            <not>
+                <tableExists schemaName="shop" tableName="order_item" />
+            </not>
+        </preConditions>
+
+        <createTable schemaName="shop" tableName="order_item">
+            <column name="id" type="BIGINT" autoIncrement="true" generationType="BY DEFAULT">
+                <constraints primaryKey="true" nullable="false" />
+            </column>
+            <column name="order_id" type="BIGINT">
+                <constraints nullable="false" />
+            </column>
+            <column name="variant_id" type="BIGINT">
+                <constraints nullable="false" />
+            </column>
+            <column name="product_name" type="VARCHAR(200)">
+                <constraints nullable="false" />
+            </column>
+            <column name="variant_description" type="VARCHAR(110)">
+                <constraints nullable="false" />
+            </column>
+            <column name="sku" type="VARCHAR(100)">
+                <constraints nullable="false" />
+            </column>
+            <column name="unit_price" type="NUMERIC(19,2)">
+                <constraints nullable="false" />
+            </column>
+            <column name="quantity" type="INTEGER">
+                <constraints nullable="false" />
+            </column>
+            <column name="line_total" type="NUMERIC(19,2)">
+                <constraints nullable="false" />
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false" />
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false" />
+            </column>
+            <column name="version" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false" />
+            </column>
+        </createTable>
+
+        <addUniqueConstraint schemaName="shop" tableName="order_item" columnNames="order_id,variant_id" constraintName="order_variant_unique" />
+
+        <addForeignKeyConstraint baseTableSchemaName="shop" baseTableName="order_item" baseColumnNames="order_id" referencedTableSchemaName="shop" referencedTableName="order" referencedColumnNames="id" constraintName="item_order_foreign_key" onDelete="RESTRICT" />
+
+        <addForeignKeyConstraint baseTableSchemaName="shop" baseTableName="order_item" baseColumnNames="variant_id" referencedTableSchemaName="shop" referencedTableName="product_variant" referencedColumnNames="id" constraintName="item_variant_foreign_key" onDelete="RESTRICT" />
+
+        <createIndex schemaName="shop" tableName="order_item" indexName="item_variant_index">
+            <column name="variant_id" />
+        </createIndex>
+
+        <sql><![CDATA[
+            ALTER TABLE shop."order_item"
+                ADD CONSTRAINT item_quantity_positive CHECK (quantity > 0),
+                ADD CONSTRAINT item_amounts_valid CHECK ("unit_price" >= 0 AND "line_total" = "unit_price" * quantity);
+        ]]></sql>
+    </changeSet>
+    <!-- Adds the optional user reference to the order table. -->
+    <changeSet id="addShopOrderUser" author="businessPlatform" dbms="postgresql" runAlways="true" runOnChange="true" logicalFilePath="db/changelog/changes/add_shop_order_user.xml">
+        <preConditions onFail="MARK_RAN" onError="HALT">
+            <not>
+                <columnExists schemaName="shop" tableName="order" columnName="user_id" />
+            </not>
+        </preConditions>
+
+        <addColumn schemaName="shop" tableName="order">
+            <column name="user_id" type="BIGINT" />
+        </addColumn>
+
+        <addForeignKeyConstraint baseTableSchemaName="shop" baseTableName="order" baseColumnNames="user_id" referencedTableSchemaName="shop" referencedTableName="users" referencedColumnNames="id" constraintName="order_user_foreign_key" onDelete="RESTRICT" />
+
+        <createIndex schemaName="shop" tableName="order" indexName="order_user_index">
+            <column name="user_id" />
+        </createIndex>
+    </changeSet>
+    <!-- Creates the billing address table. -->
+    <changeSet id="createBillingAddress" author="businessPlatform" dbms="postgresql" runAlways="true" runOnChange="true">
+        <preConditions onFail="MARK_RAN" onError="HALT">
+            <not>
+                <tableExists schemaName="shop" tableName="billing_address" />
+            </not>
+        </preConditions>
+
+        <createTable schemaName="shop" tableName="billing_address">
+            <column name="id" type="BIGINT" autoIncrement="true" generationType="BY DEFAULT">
+                <constraints primaryKey="true" nullable="false" />
+            </column>
+            <column name="user_id" type="BIGINT">
+                <constraints nullable="false" />
+            </column>
+            <column name="full_name" type="VARCHAR(200)">
+                <constraints nullable="false" />
+            </column>
+            <column name="address_line1" type="VARCHAR(300)">
+                <constraints nullable="false" />
+            </column>
+            <column name="address_line2" type="VARCHAR(300)" />
+            <column name="city" type="VARCHAR(100)">
+                <constraints nullable="false" />
+            </column>
+            <column name="postal_code" type="VARCHAR(20)">
+                <constraints nullable="false" />
+            </column>
+            <column name="country" type="VARCHAR(2)">
+                <constraints nullable="false" />
+            </column>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false" />
+            </column>
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false" />
+            </column>
+            <column name="version" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false" />
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint baseTableSchemaName="shop" baseTableName="billing_address" baseColumnNames="user_id" referencedTableSchemaName="shop" referencedTableName="users" referencedColumnNames="id" constraintName="billing_address_user_foreign_key" onDelete="RESTRICT" />
+
+        <createIndex schemaName="shop" tableName="billing_address" indexName="billing_address_user_index">
+            <column name="user_id" />
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

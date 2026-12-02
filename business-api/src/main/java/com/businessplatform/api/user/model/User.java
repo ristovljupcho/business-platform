@@ -8,14 +8,18 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
-@Table(name = "app_user", schema = "shop")
+@Table(name = "users", schema = "shop")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -36,4 +40,7 @@ public class User extends AbstractEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "role", nullable = false, length = 20)
     private UserRole role = UserRole.USER;
+
+    @OneToMany(mappedBy = "user")
+    private List<BillingAddress> billingAddresses = new ArrayList<>();
 }
