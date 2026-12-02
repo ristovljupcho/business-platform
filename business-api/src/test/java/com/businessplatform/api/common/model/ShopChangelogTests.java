@@ -5,6 +5,7 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.xpath.XPathFactory;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -58,6 +59,10 @@ class ShopChangelogTests {
 
         assertThat(changeSets.getLength()).isEqualTo(9);
         assertThat(document.getElementsByTagName("insert").getLength()).isEqualTo(39);
+        var xpath = XPathFactory.newInstance().newXPath();
+        assertThat(xpath.evaluate("count(//insert[@tableName='users']/column[@name='id' and normalize-space(@value)])",
+                document)).isEqualTo("2");
+
         for (int index = 0; index < changeSets.getLength(); index++) {
             Element changeSet = (Element) changeSets.item(index);
             assertThat(changeSet.getAttribute("context")).isEqualTo("@mock");

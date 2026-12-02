@@ -291,7 +291,7 @@ export const OrderItemResponseSchema: z.ZodType<dto.OrderItemResponse> =
 export const ShopOrderResponseSchema: z.ZodType<dto.ShopOrderResponse> =
   z.object({
     id: z.number().int().safe(),
-    userId: z.number().int().safe().nullable(),
+    userId: z.string().nullable(),
     orderNumber: z.string(),
     checkoutKey: z.string(),
     status: z.lazy(() => OrderStatusSchema),

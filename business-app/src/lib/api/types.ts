@@ -161,7 +161,7 @@ export interface OrderItemResponse {
 
 export interface ShopOrderResponse {
   id: number;
-  userId: number | null;
+  userId: string | null;
   orderNumber: string;
   checkoutKey: string;
   status: OrderStatus;

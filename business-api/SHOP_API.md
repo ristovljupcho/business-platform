@@ -90,7 +90,8 @@ POST `/api/shopOrders`:
 
 Checkout keys are unique; reusing one returns 409 and cannot create a second order.
 New checkout requests require a valid, non-blank email. Orders expose a nullable
-`userId`: `null` means guest checkout; a non-null value references `shop.users`.
+`userId`. Guest orders return `null`. Account orders return the Clerk user ID
+stored in `shop.users.id`.
 The checkout request does not accept a user ID. All current checkouts remain guest
 orders until authentication is implemented; authenticated ownership must then be
 assigned by the server. The order email is a snapshot, independent of user profiles.
@@ -155,10 +156,15 @@ test execution, and live database migrations require a separate run per AGENTS.m
 
 ## Users
 
-`shop.users` stores a user's name, email, and role, together with the standard
-identity, timestamps, and optimistic-lock version. Email addresses are unique
-ignoring case and surrounding spaces. Roles are `ADMIN` (page administrator) and
-`USER` (regular user); new records default to `USER` in both Java and PostgreSQL.
+`shop.users.id` stores the Clerk user ID as a string. Both `shop.orders.user_id`
+and `shop.billing_address.user_id` reference it. These definitions apply when the
+tables and columns are created. Databases with numeric user IDs require a separate
+conversion before using Clerk IDs.
+
+User records store a name, email, role, timestamps, and optimistic-lock version.
+Email addresses are unique ignoring case and surrounding spaces. Roles are
+`ADMIN` (page administrator) and `USER` (regular user). New records default to
+`USER` in both Java and PostgreSQL.
 
 The user entity and repository provide persistence only. Authentication, password
 storage, user endpoints, and role-based access enforcement are not implemented.
