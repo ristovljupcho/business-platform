@@ -14,12 +14,12 @@ public final class ShopOrderMessages {
 
     public static String notFound(Long id) {
 
-        return "ShopOrder with id " + id + " not found.";
+        return "Order with id " + id + " not found.";
     }
 
     public static String changed(Long id) {
 
-        return "ShopOrder with id " + id + " was changed. Reload it before saving.";
+        return "Order with id " + id + " was changed. Reload it before saving.";
     }
 
     public static String unavailableVariant(Long id) {

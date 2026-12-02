@@ -16,7 +16,7 @@ import com.businessplatform.api.shopOrder.mapper.ShopOrderMapper;
 import com.businessplatform.api.shopOrder.model.OrderItem;
 import com.businessplatform.api.shopOrder.model.OrderStatus;
 import com.businessplatform.api.shopOrder.model.PaymentStatus;
-import com.businessplatform.api.shopOrder.model.ShopOrder;
+import com.businessplatform.api.shopOrder.model.Order;
 import com.businessplatform.api.shopOrder.repository.ShopOrderRepository;
 import com.businessplatform.api.shopOrder.util.ShopOrderMessages;
 import lombok.RequiredArgsConstructor;
@@ -52,7 +52,7 @@ public class ShopOrderServiceImpl implements ShopOrderService {
         if (repository.existsByCheckoutKey(request.checkoutKey())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, ShopOrderMessages.DUPLICATE_CHECKOUT);
         }
-        ShopOrder order = mapper.toEntity(request);
+        Order order = mapper.toEntity(request);
         order.setOrderNumber(UUID.randomUUID().toString());
         order.setCurrency(settings.currency());
         order.setShippingFee(settings.shippingFee());
@@ -70,7 +70,7 @@ public class ShopOrderServiceImpl implements ShopOrderService {
 
     @Override
     public ShopOrderResponse findById(Long id) {
-        ShopOrder order = repository.findByIdAndArchivedFalse(id).orElseThrow(() ->
+        Order order = repository.findByIdAndArchivedFalse(id).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, ShopOrderMessages.notFound(id)));
 
         return mapper.toResponse(order);
@@ -79,7 +79,7 @@ public class ShopOrderServiceImpl implements ShopOrderService {
     @Override
     @Transactional
     public ShopOrderResponse update(Long id, UpdateShopOrderRequest request) {
-        ShopOrder order = getEntityForUpdate(id);
+        Order order = getEntityForUpdate(id);
         if (!order.getVersion().equals(request.version())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, ShopOrderMessages.changed(id));
         }
@@ -107,7 +107,7 @@ public class ShopOrderServiceImpl implements ShopOrderService {
     @Override
     @Transactional
     public void delete(Long id) {
-        ShopOrder order = getEntityForUpdate(id);
+        Order order = getEntityForUpdate(id);
         if (order.getStatus() == OrderStatus.COMPLETED || order.getPaymentStatus() == PaymentStatus.PAID) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, ShopOrderMessages.CANNOT_DELETE);
         }
@@ -119,13 +119,13 @@ public class ShopOrderServiceImpl implements ShopOrderService {
         repository.flush();
     }
 
-    private ShopOrder getEntityForUpdate(Long id) {
+    private Order getEntityForUpdate(Long id) {
 
         return repository.findByIdForUpdate(id).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, ShopOrderMessages.notFound(id)));
     }
 
-    private void validateTransition(ShopOrder order, OrderStatus status, PaymentStatus paymentStatus) {
+    private void validateTransition(Order order, OrderStatus status, PaymentStatus paymentStatus) {
         boolean allowed = order.getStatus() == status || switch (order.getStatus()) {
             case PLACED -> status == OrderStatus.CONFIRMED || status == OrderStatus.CANCELLED;
             case CONFIRMED -> status == OrderStatus.COMPLETED || status == OrderStatus.CANCELLED;
@@ -141,7 +141,7 @@ public class ShopOrderServiceImpl implements ShopOrderService {
     }
 
     /** Reconciles available stock and preserves snapshots for variants already in the order. */
-    private void replaceItems(ShopOrder order, List<OrderItemRequest> requests) {
+    private void replaceItems(Order order, List<OrderItemRequest> requests) {
         Map<Long, OrderItem> existing = order.getItems().stream()
                 .collect(Collectors.toMap(OrderItem::getVariantId, Function.identity()));
         Map<Long, OrderItemRequest> desired = new HashMap<>();
@@ -190,7 +190,7 @@ public class ShopOrderServiceImpl implements ShopOrderService {
         order.setTotal(subtotal.add(order.getShippingFee()));
     }
 
-    private OrderItem snapshot(ShopOrder order, ProductVariant variant) {
+    private OrderItem snapshot(Order order, ProductVariant variant) {
         Product product = getProduct(variant.getProductId());
         OrderItem item = new OrderItem();
         item.setOrder(order);
@@ -203,7 +203,7 @@ public class ShopOrderServiceImpl implements ShopOrderService {
         return item;
     }
 
-    private void restoreStock(ShopOrder order) {
+    private void restoreStock(Order order) {
         for (OrderItem item : order.getItems().stream()
                 .sorted(java.util.Comparator.comparing(OrderItem::getVariantId)).toList()) {
             ProductVariant variant = getVariantForUpdate(item.getVariantId());

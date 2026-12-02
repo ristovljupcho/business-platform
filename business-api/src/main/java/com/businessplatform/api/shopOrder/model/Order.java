@@ -26,12 +26,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "shop_order", schema = "shop")
+@Table(name = "orders", schema = "shop")
 @Getter
 @Setter
 @NoArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
-public class ShopOrder extends AbstractEntity {
+public class Order extends AbstractEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

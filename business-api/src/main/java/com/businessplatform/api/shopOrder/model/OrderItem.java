@@ -53,5 +53,5 @@ public class OrderItem extends AbstractEntity {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "order_id", nullable = false, updatable = false)
-    private ShopOrder order;
+    private Order order;
 }

@@ -90,7 +90,7 @@ POST `/api/shopOrders`:
 
 Checkout keys are unique; reusing one returns 409 and cannot create a second order.
 New checkout requests require a valid, non-blank email. Orders expose a nullable
-`userId`: `null` means guest checkout; a non-null value references `shop.app_user`.
+`userId`: `null` means guest checkout; a non-null value references `shop.users`.
 The checkout request does not accept a user ID. All current checkouts remain guest
 orders until authentication is implemented; authenticated ownership must then be
 assigned by the server. The order email is a snapshot, independent of user profiles.
@@ -133,20 +133,20 @@ are not implemented; these management routes are not ready for public exposure.
 
 ## Migrations and verification
 
-Each table has one current creation changelog in `db/changelog/changes`.
-The master creates the schema, then tables in foreign-key dependency order.
+The schema and table definitions are consolidated in
+`db/changelog/changes/database_schema.xml`. The master creates the schema, then
+tables in foreign-key dependency order; mock data remains in its separate changelog.
 All entities inherit audit fields and optimistic locking from `AbstractEntity`.
 
-Creation changesets use `runAlways`, `runOnChange`, and a table-existence precondition.
-On startup, missing tables are created and existing tables are skipped. When changing
-a structure, edit that table's creation file and manually drop the table before
-restarting the API. The order-user link is an additive exception:
-`add_shop_order_user.xml` adds the nullable foreign key and index to existing
-orders without deleting data, and also runs after fresh table creation.
+Table-creation changesets use `runAlways`, `runOnChange`, and a table-existence
+precondition. On startup, missing tables are created and existing tables are skipped.
+Liquibase renames existing `shop.shop_order` or `shop."order"` tables to `shop.orders`
+in place, preserving rows and foreign keys. Fresh databases create `shop.orders` directly.
+The order-user changeset adds the nullable foreign key and index when needed.
 
 Drop dependent tables together when foreign keys require it. Dropping a referenced
-table with CASCADE can remove constraints from surviving tables; their creation files
-will not repair those constraints unless those tables are also recreated.
+table with CASCADE can remove constraints from surviving tables; their creation
+changesets will not repair those constraints unless those tables are also recreated.
 
 The changelogs were validated with Liquibase offline, and PostgreSQL SQL was generated
 for review. Unit/controller tests cover catalog boundaries, order validation, snapshots,
@@ -155,7 +155,7 @@ test execution, and live database migrations require a separate run per AGENTS.m
 
 ## Users
 
-`shop.app_user` stores a user's name, email, and role, together with the standard
+`shop.users` stores a user's name, email, and role, together with the standard
 identity, timestamps, and optimistic-lock version. Email addresses are unique
 ignoring case and surrounding spaces. Roles are `ADMIN` (page administrator) and
 `USER` (regular user); new records default to `USER` in both Java and PostgreSQL.
@@ -173,21 +173,22 @@ setting afterward if desired; restarting does not insert duplicate mock datasets
 The handmade jewelry seed includes glass bead bracelets, wire-wrapped pendant necklaces,
 freshwater pearl earrings, polymer clay studs, and macrame friendship bracelets.
 The seed uses the configured `SHOP_CURRENCY` and contains 3 categories, 5 products,
-9 variants, 6 placeholder images, 5 fictional orders, and 6 order items. It includes
+9 variants, 6 placeholder images, 2 users, 3 billing addresses, 5 fictional orders,
+and 6 order items. One mock user has two saved billing addresses. Two orders link
+to mock users, including existing copies of those mock orders with no user assigned.
+The other three orders are guest orders. The seed includes
 draft and sold-out products and placed, confirmed, completed, paid, and cancelled
 orders. Stock already accounts for every non-cancelled order; cancelled orders have
 their stock restored. Historical sample orders have zero shipping fees.
 
-Mock slugs, SKUs, order numbers, and checkout keys have a `mock`/`MOCK` prefix.
+Mock slugs, SKUs, order numbers, checkout keys, and user emails have a `mock`/`MOCK` prefix.
 IDs come from the normal identity sequences and relationships resolve through unique
-slugs/SKUs/order numbers, so existing records are not overwritten. Each table's mock
-changeset runs only when that table has no mock records. An empty recreated table can
+slugs, SKUs, order numbers, and user emails. Each table's mock inserts run only
+when that table has no mock records. An empty recreated table can
 therefore receive its mock dataset again. Partially present mock datasets are left
 unchanged; this is not a row-by-row synchronization mechanism.
 
-The changeset uses `context="@mock"`, so omitting a context skips all mock data.
-Offline Liquibase validation and SQL checks confirmed zero fixture inserts without
-the context and all 34 inserts with it. No data was inserted into Neon.
+The mock changesets use `context="@mock"`, so omitting a context skips all mock data.
 
 ## Naming conventions
 
@@ -195,5 +196,4 @@ Java types use PascalCase; fields, methods, packages, and API JSON properties us
 camelCase. Database objects and Liquibase filenames use snake_case; Markdown
 filenames use uppercase.
 
-Creation changelogs directly define the current snake_case database structure.
-There are no legacy, alteration, or normalization changelogs.
+Creation changesets directly define the current snake_case database structure.

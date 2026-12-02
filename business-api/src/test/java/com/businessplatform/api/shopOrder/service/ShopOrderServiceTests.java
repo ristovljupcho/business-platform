@@ -13,7 +13,7 @@ import com.businessplatform.api.shopOrder.mapper.ShopOrderMapper;
 import com.businessplatform.api.shopOrder.model.OrderItem;
 import com.businessplatform.api.shopOrder.model.OrderStatus;
 import com.businessplatform.api.shopOrder.model.PaymentStatus;
-import com.businessplatform.api.shopOrder.model.ShopOrder;
+import com.businessplatform.api.shopOrder.model.Order;
 import com.businessplatform.api.shopOrder.repository.ShopOrderRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -114,7 +114,7 @@ class ShopOrderServiceTests {
 
     @Test
     void cancellationRestoresStockOnce() {
-        ShopOrder order = existingOrder();
+        Order order = existingOrder();
         service.update(10L, update(OrderStatus.CANCELLED, PaymentStatus.UNPAID, null));
         assertThat(variant.getStockQuantity()).isEqualTo(10);
 
@@ -126,7 +126,7 @@ class ShopOrderServiceTests {
 
     @Test
     void itemEditsReconcileStockAndKeepOriginalPrices() {
-        ShopOrder order = existingOrder();
+        Order order = existingOrder();
         variant.setPrice(new BigDecimal("900.00"));
 
         var response = service.update(10L, update(OrderStatus.PLACED, PaymentStatus.UNPAID,
@@ -183,7 +183,7 @@ class ShopOrderServiceTests {
 
     @Test
     void rejectsPaymentBeforeCompletionAndStatusReversal() {
-        ShopOrder order = existingOrder();
+        Order order = existingOrder();
         assertThatThrownBy(() -> service.update(10L, update(OrderStatus.CONFIRMED, PaymentStatus.PAID, null)))
                 .isInstanceOf(ResponseStatusException.class);
         order.setStatus(OrderStatus.COMPLETED);
@@ -195,7 +195,7 @@ class ShopOrderServiceTests {
 
     @Test
     void completionAndManualPaymentDoNotChangeReservedStock() {
-        ShopOrder order = existingOrder();
+        Order order = existingOrder();
         order.setStatus(OrderStatus.CONFIRMED);
         var completed = service.update(10L, update(OrderStatus.COMPLETED, PaymentStatus.UNPAID, null));
         assertThat(completed.paymentStatus()).isEqualTo(PaymentStatus.UNPAID);
@@ -209,7 +209,7 @@ class ShopOrderServiceTests {
 
     @Test
     void deletionArchivesAndRestoresStockWithoutRemovingHistory() {
-        ShopOrder order = existingOrder();
+        Order order = existingOrder();
 
         service.delete(10L);
 
@@ -220,8 +220,8 @@ class ShopOrderServiceTests {
         verify(orders, never()).delete(any());
     }
 
-    private ShopOrder existingOrder() {
-        ShopOrder order = new ShopOrder();
+    private Order existingOrder() {
+        Order order = new Order();
         order.setId(10L);
         order.setVersion(0L);
         order.setShippingFee(new BigDecimal("50.00"));

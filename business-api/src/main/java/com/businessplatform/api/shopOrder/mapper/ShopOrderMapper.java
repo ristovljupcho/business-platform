@@ -4,7 +4,7 @@ import com.businessplatform.api.shopOrder.dto.CreateShopOrderRequest;
 import com.businessplatform.api.shopOrder.dto.OrderItemResponse;
 import com.businessplatform.api.shopOrder.dto.ShopOrderResponse;
 import com.businessplatform.api.shopOrder.model.OrderItem;
-import com.businessplatform.api.shopOrder.model.ShopOrder;
+import com.businessplatform.api.shopOrder.model.Order;
 import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -23,10 +23,10 @@ public interface ShopOrderMapper {
     @Mapping(target = "postalCode", source = "postalCode")
     @Mapping(target = "country", source = "country")
     @Mapping(target = "notes", source = "notes")
-    ShopOrder toEntity(CreateShopOrderRequest request);
+    Order toEntity(CreateShopOrderRequest request);
 
     @Mapping(target = "userId", source = "user.id")
-    ShopOrderResponse toResponse(ShopOrder order);
+    ShopOrderResponse toResponse(Order order);
 
     OrderItemResponse toResponse(OrderItem item);
 }

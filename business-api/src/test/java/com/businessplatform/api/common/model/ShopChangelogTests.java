@@ -12,13 +12,28 @@ import static org.assertj.core.api.Assertions.assertThat;
 class ShopChangelogTests {
 
     @Test
-    void currentCreationFilesRecheckMissingTablesOnEveryStartup() throws Exception {
-        for (String table : List.of("app_user", "category", "product", "product_variant", "product_image", "shop_order", "order_item")) {
-            Document document = read("changes/create_" + table + ".xml");
-            Element changeSet = (Element) document.getElementsByTagName("changeSet").item(0);
-            Element guard = (Element) document.getElementsByTagName("preConditions").item(0);
+    void tableCreationChangesetsRecheckMissingTablesOnEveryStartup() throws Exception {
+        Document document = read("changes/database_schema.xml");
+
+        for (String table : List.of(
+                "users", "category", "product", "product_variant", "product_image", "orders", "order_item",
+                "billing_address")) {
+            var createTables = document.getElementsByTagName("createTable");
+            Element changeSet = null;
+            Element createTable = null;
+            for (int index = 0; index < createTables.getLength(); index++) {
+                Element candidate = (Element) createTables.item(index);
+                if (candidate.getAttribute("tableName").equals(table)) {
+                    createTable = candidate;
+                    changeSet = (Element) candidate.getParentNode();
+                    break;
+                }
+            }
+
+            assertThat(changeSet).isNotNull();
+            assertThat(createTable).isNotNull();
+            Element guard = (Element) changeSet.getElementsByTagName("preConditions").item(0);
             Element tableExists = (Element) guard.getElementsByTagName("tableExists").item(0);
-            Element createTable = (Element) document.getElementsByTagName("createTable").item(0);
 
             assertThat(changeSet.getAttribute("runAlways")).isEqualTo("true");
             assertThat(changeSet.getAttribute("runOnChange")).isEqualTo("true");
@@ -26,9 +41,9 @@ class ShopChangelogTests {
             assertThat(tableExists.getParentNode().getNodeName()).isEqualTo("not");
             assertThat(tableExists.getAttribute("tableName")).isEqualTo(table);
             assertThat(createTable.getAttribute("tableName")).isEqualTo(table);
-            assertThat(document.getElementsByTagName("createTable").getLength()).isEqualTo(1);
-            assertThat(document.getElementsByTagName("addColumn").getLength()).isZero();
-            assertThat(document.getElementsByTagName("renameTable").getLength()).isZero();
+            assertThat(changeSet.getElementsByTagName("createTable").getLength()).isEqualTo(1);
+            assertThat(changeSet.getElementsByTagName("addColumn").getLength()).isZero();
+            assertThat(changeSet.getElementsByTagName("renameTable").getLength()).isZero();
             var columns = createTable.getElementsByTagName("column");
             for (int index = 0; index < columns.getLength(); index++) {
                 assertThat(((Element) columns.item(index)).getAttribute("name")).matches("[a-z][a-z0-9_]*");
@@ -41,15 +56,19 @@ class ShopChangelogTests {
         Document document = read("mock/populate_mock_data.xml");
         var changeSets = document.getElementsByTagName("changeSet");
 
-        assertThat(changeSets.getLength()).isEqualTo(6);
-        assertThat(document.getElementsByTagName("insert").getLength()).isEqualTo(34);
+        assertThat(changeSets.getLength()).isEqualTo(9);
+        assertThat(document.getElementsByTagName("insert").getLength()).isEqualTo(39);
         for (int index = 0; index < changeSets.getLength(); index++) {
             Element changeSet = (Element) changeSets.item(index);
+            assertThat(changeSet.getAttribute("context")).isEqualTo("@mock");
+            assertThat(changeSet.getAttribute("runAlways")).isEqualTo("true");
+            if (changeSet.getElementsByTagName("insert").getLength() == 0) {
+                continue;
+            }
+
             Element guard = (Element) changeSet.getElementsByTagName("preConditions").item(0);
             Element count = (Element) guard.getElementsByTagName("sqlCheck").item(0);
 
-            assertThat(changeSet.getAttribute("context")).isEqualTo("@mock");
-            assertThat(changeSet.getAttribute("runAlways")).isEqualTo("true");
             assertThat(guard.getAttribute("onFail")).isEqualTo("MARK_RAN");
             assertThat(count.getAttribute("expectedResult")).isEqualTo("0");
             assertThat(count.getTextContent()).contains("SELECT COUNT(*) FROM shop.");
@@ -58,8 +77,19 @@ class ShopChangelogTests {
 
     @Test
     void usersDefaultToUserAndRestrictRolesAndDuplicateEmails() throws Exception {
-        Document document = read("changes/create_app_user.xml");
-        var columns = document.getElementsByTagName("column");
+        Document document = read("changes/database_schema.xml");
+        var changeSets = document.getElementsByTagName("changeSet");
+        Element usersChangeSet = null;
+        for (int index = 0; index < changeSets.getLength(); index++) {
+            Element changeSet = (Element) changeSets.item(index);
+            if (changeSet.getAttribute("id").equals("createAppUser")) {
+                usersChangeSet = changeSet;
+                break;
+            }
+        }
+
+        assertThat(usersChangeSet).isNotNull();
+        var columns = usersChangeSet.getElementsByTagName("column");
         Element role = null;
         for (int index = 0; index < columns.getLength(); index++) {
             Element column = (Element) columns.item(index);
@@ -70,9 +100,9 @@ class ShopChangelogTests {
 
         assertThat(role).isNotNull();
         assertThat(role.getAttribute("defaultValue")).isEqualTo("USER");
-        assertThat(document.getElementsByTagName("sql").item(0).getTextContent())
+        assertThat(usersChangeSet.getElementsByTagName("sql").item(0).getTextContent())
                 .contains("CHECK (role IN ('ADMIN', 'USER'))")
-                .contains("CREATE UNIQUE INDEX app_user_email_unique ON shop.app_user (lower(trim(email)))");
+                .contains("CREATE UNIQUE INDEX users_email_unique ON shop.users (lower(trim(email)))");
     }
 
     private Document read(String file) throws Exception {
