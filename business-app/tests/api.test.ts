@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, beforeEach, test } from "node:test";
+import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { handlers } from "../src/mocks/handlers";
 import { database } from "../src/mocks/database";
@@ -50,6 +51,38 @@ test("all fixture collections match the generated response DTOs and ordered list
     );
     for (const row of rows) schema.parse(row);
     assert.equal((await api.get(rows[0].id)).id, rows[0].id);
+  }
+});
+
+test("public catalog stays anonymous and signed-in checkout forwards a bearer token", async () => {
+  const { createShopApi } = await import("../src/lib/api/client");
+  let catalogAuthorization: string | null | undefined;
+  let checkoutAuthorization: string | null | undefined;
+  server.use(
+    http.get("http://localhost/api/catalog", ({ request }) => {
+      catalogAuthorization = request.headers.get("Authorization");
+      return HttpResponse.json({
+        products: [],
+        categories: [],
+        variants: [],
+        images: [],
+      });
+    }),
+    http.post("http://localhost/api/shopOrders", ({ request }) => {
+      checkoutAuthorization = request.headers.get("Authorization");
+      return HttpResponse.json({ userId: "user_test" }, { status: 201 });
+    }),
+  );
+  try {
+    const signedInApi = createShopApi(async () => "example-session");
+    await signedInApi.catalog();
+    const order = await signedInApi.shopOrders.create(checkout());
+
+    assert.equal(catalogAuthorization, null);
+    assert.equal(checkoutAuthorization, "Bearer example-session");
+    assert.equal(order.userId, "user_test");
+  } finally {
+    server.resetHandlers();
   }
 });
 

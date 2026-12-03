@@ -14,6 +14,27 @@ export const macedonian: Record<string, string> = {
   "View profile": "Види профил",
   "Sign out": "Одјави се",
   Login: "Најави се",
+  "Unable to sign out.": "Одјавувањето не успеа.",
+  "Sign in to save this order to your account":
+    "Најави се за да ја зачуваш нарачката во профилот",
+  "My account": "Мој профил",
+  "Order history": "Историја на нарачки",
+  "No orders yet": "Сè уште нема нарачки",
+  "Orders placed while signed in will appear here.":
+    "Тука ќе се прикажат нарачките направени додека си најавен.",
+  "Billing addresses": "Адреси за фактурирање",
+  "Billing address": "Адреса за фактурирање",
+  "No saved addresses": "Нема зачувани адреси",
+  "Save a billing address to your account.":
+    "Зачувај адреса за фактурирање во профилот.",
+  "Add address": "Додај адреса",
+  "Save address": "Зачувај адреса",
+  "Remove billing address": "Отстрани ја адресата за фактурирање",
+  "Enter a valid billing address.": "Внеси важечка адреса за фактурирање.",
+  "Address line 1": "Адреса",
+  "Address line 2": "Дополнителна адреса",
+  Remove: "Отстрани",
+  Edit: "Уреди",
   "Account features will be available soon.":
     "Корисничките функции ќе бидат достапни наскоро.",
   "Admin navigation": "Административна навигација",

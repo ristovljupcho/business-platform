@@ -28,7 +28,7 @@ import type { FilterField } from "@/components/reui/filters/filters-types";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/reui/badge";
-import { shopApi } from "@/lib/api/client";
+import { useShopSession } from "@/lib/auth/session";
 import type { ShopOrderResponse } from "@/lib/api/types";
 import { matchesFilters } from "@/lib/shop/model";
 import { EmptyState, ErrorState, OrderBadge } from "./common";
@@ -72,11 +72,12 @@ const fields: FilterField[] = [
 ];
 
 export function Orders() {
+  const { api } = useShopSession();
   const { t, money, language } = useI18n();
 
   const orders = useQuery({
     queryKey: ["orders"],
-    queryFn: shopApi.shopOrders.list,
+    queryFn: api.shopOrders.list,
   });
   const [query, setQuery] = useState(() => createFilterQuery());
   const [pagination, setPagination] = useState<PaginationState>({
