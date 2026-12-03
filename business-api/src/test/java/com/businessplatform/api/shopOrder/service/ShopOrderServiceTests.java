@@ -15,6 +15,8 @@ import com.businessplatform.api.shopOrder.model.OrderStatus;
 import com.businessplatform.api.shopOrder.model.PaymentStatus;
 import com.businessplatform.api.shopOrder.model.Order;
 import com.businessplatform.api.shopOrder.repository.ShopOrderRepository;
+import com.businessplatform.api.user.model.User;
+import com.businessplatform.api.user.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
@@ -39,6 +41,7 @@ class ShopOrderServiceTests {
     private ShopOrderRepository orders;
     private ProductVariantRepository variants;
     private ProductRepository products;
+    private UserRepository users;
     private ShopOrderService service;
     private ProductVariant variant;
 
@@ -47,8 +50,9 @@ class ShopOrderServiceTests {
         orders = mock(ShopOrderRepository.class);
         variants = mock(ProductVariantRepository.class);
         products = mock(ProductRepository.class);
+        users = mock(UserRepository.class);
         service = new ShopOrderServiceImpl(orders, variants, products,
-                Mappers.getMapper(ShopOrderMapper.class), new ShopSettings("MKD", new BigDecimal("50.00")));
+                Mappers.getMapper(ShopOrderMapper.class), new ShopSettings("MKD", new BigDecimal("50.00")), users);
         Product product = new Product();
         product.setId(1L);
         product.setName("Nike shirt");
@@ -63,6 +67,17 @@ class ShopOrderServiceTests {
         variant.setPrice(new BigDecimal("100.00"));
         variant.setStockQuantity(8);
         when(variants.findByIdForUpdate(2L)).thenReturn(Optional.of(variant));
+    }
+
+    @Test
+    void signedInCheckoutAssignsTheProvidedAccount() {
+        var user = new User();
+        user.setId("user_customer");
+        when(users.getReferenceById(user.getId())).thenReturn(user);
+
+        var response = service.create(request(List.of(new OrderItemRequest(2L, 1))), user.getId());
+
+        assertThat(response.userId()).isEqualTo(user.getId());
     }
 
     @Test

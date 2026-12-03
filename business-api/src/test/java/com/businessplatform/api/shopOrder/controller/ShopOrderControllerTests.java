@@ -2,6 +2,7 @@ package com.businessplatform.api.shopOrder.controller;
 
 import com.businessplatform.api.common.exception.GlobalExceptionHandler;
 import com.businessplatform.api.shopOrder.service.ShopOrderService;
+import com.businessplatform.api.user.service.UserService;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -16,7 +17,7 @@ class ShopOrderControllerTests {
     @Test
     void requiresAValidGuestEmailBeforeCheckout() throws Exception {
         var service = mock(ShopOrderService.class);
-        var mvc = MockMvcBuilders.standaloneSetup(new ShopOrderController(service))
+        var mvc = MockMvcBuilders.standaloneSetup(new ShopOrderController(service, mock(UserService.class)))
                 .setControllerAdvice(new GlobalExceptionHandler()).build();
 
         for (String email : new String[]{"null", "\"\"", "\"   \"", "\"invalid\""}) {
@@ -42,7 +43,7 @@ class ShopOrderControllerTests {
     @Test
     void validatesNestedOrderItemsBeforeCheckout() throws Exception {
         var service = mock(ShopOrderService.class);
-        var mvc = MockMvcBuilders.standaloneSetup(new ShopOrderController(service))
+        var mvc = MockMvcBuilders.standaloneSetup(new ShopOrderController(service, mock(UserService.class)))
                 .setControllerAdvice(new GlobalExceptionHandler()).build();
 
         mvc.perform(post("/api/shopOrders").contentType(MediaType.APPLICATION_JSON).content("""

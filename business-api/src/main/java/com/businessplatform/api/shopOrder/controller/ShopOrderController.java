@@ -4,10 +4,13 @@ import com.businessplatform.api.shopOrder.dto.CreateShopOrderRequest;
 import com.businessplatform.api.shopOrder.dto.ShopOrderResponse;
 import com.businessplatform.api.shopOrder.dto.UpdateShopOrderRequest;
 import com.businessplatform.api.shopOrder.service.ShopOrderService;
+import com.businessplatform.api.user.service.UserService;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -26,10 +29,18 @@ import java.util.List;
 public class ShopOrderController {
 
     private final ShopOrderService service;
+    private final UserService users;
 
     @PostMapping
-    public ResponseEntity<ShopOrderResponse> create(@Valid @RequestBody CreateShopOrderRequest request) {
-        ShopOrderResponse response = service.create(request);
+    public ResponseEntity<ShopOrderResponse> create(@Valid @RequestBody CreateShopOrderRequest request,
+                                                    @AuthenticationPrincipal Jwt session) {
+        ShopOrderResponse response;
+        if (session == null) {
+            response = service.create(request);
+        } else {
+            users.ensureCustomer(session.getSubject());
+            response = service.create(request, session.getSubject());
+        }
 
         return ResponseEntity.created(URI.create("/api/shopOrders/" + response.id())).body(response);
     }
