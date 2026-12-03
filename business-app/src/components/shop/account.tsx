@@ -23,7 +23,7 @@ import type {
   BillingAddressRequest,
   BillingAddressResponse,
 } from "@/lib/api/types";
-import { useShopSession } from "@/lib/auth/session";
+import { useShopProfile, useShopSession } from "@/lib/auth/session";
 import { localizedError } from "@/lib/i18n/errors";
 import { useI18n } from "@/lib/i18n/provider";
 import { EmptyState, ErrorState, OrderBadge } from "./common";
@@ -45,12 +45,8 @@ const addressFields = [
 
 export function Account() {
   const { t } = useI18n();
-  const { api, ready, signedIn } = useShopSession();
-  const profile = useQuery({
-    queryKey: ["account", "profile"],
-    queryFn: () => api.ensureAccount().then(() => true),
-    enabled: ready && signedIn,
-  });
+  const { signedIn } = useShopSession();
+  const profile = useShopProfile();
 
   return (
     <div className="site-container flex max-w-4xl flex-col gap-6 py-10">

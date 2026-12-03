@@ -8,6 +8,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { LoadingScreen } from "@/components/shop/loading-screen";
 import { CartProvider } from "@/components/shop/cart-provider";
 import { LanguageProvider, useI18n } from "@/lib/i18n/provider";
+import { useShopProfile } from "@/lib/auth/session";
 
 let mockStartup: Promise<unknown> | undefined;
 
@@ -69,10 +70,17 @@ function DataProviders({ children }: { children: ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <ShopProfileSync />
       <TooltipProvider>
         <CartProvider>{children}</CartProvider>
         <Toaster position="bottom-right" />
       </TooltipProvider>
     </QueryClientProvider>
   );
+}
+
+function ShopProfileSync() {
+  useShopProfile();
+
+  return null;
 }

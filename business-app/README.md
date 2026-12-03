@@ -178,8 +178,9 @@ API requests to Spring. Requests that need an account carry a Clerk bearer token
 2. Configure Spring with the same Clerk Frontend API issuer and secret key, and
    the exact frontend origin in `CLERK_AUTHORIZED_PARTIES`. Start with a database
    whose three user key columns use the string types in the shop schema.
-3. Sign in as the intended staff user and open `/account` to create the local
-   profile. A database operator can grant `ADMIN` to that exact Clerk user ID.
+3. Sign in as the intended staff user. The storefront creates the local profile
+   when the Clerk session loads. A database operator can grant `ADMIN` to that exact
+   Clerk user ID.
    Keep this grant out of the public sign-up flow.
 
 Test Clerk against the live Spring API with MSW disabled. Without Clerk keys the
