@@ -7,7 +7,8 @@ import { validationMessage } from "@/lib/i18n/errors";
 import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Check, Banknote } from "lucide-react";
-import { shopApi } from "@/lib/api/client";
+import { useShopSession } from "@/lib/auth/session";
+import { clerkEnabled } from "@/lib/auth/config";
 import { CreateShopOrderRequestSchema } from "@/lib/api/schemas";
 import type { ShopOrderResponse } from "@/lib/api/types";
 
@@ -88,6 +89,7 @@ const fields = [
 ];
 
 export function Checkout() {
+  const { api, ready, signedIn } = useShopSession();
   const { t, money, language } = useI18n();
 
   const { catalog, cart, lines, invalid } = useBag();
@@ -96,7 +98,7 @@ export function Checkout() {
   const [validation, setValidation] = useState<Record<string, ZodIssue>>({});
   const [receipt, setReceipt] = useState<ShopOrderResponse>();
   const mutation = useMutation({
-    mutationFn: shopApi.shopOrders.create,
+    mutationFn: api.shopOrders.create,
     onSuccess: (order) => {
       setReceipt(order);
       window.scrollTo({ top: 0, behavior: "instant" });
@@ -110,7 +112,7 @@ export function Checkout() {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (mutation.isPending || invalid) return;
+    if (!ready || mutation.isPending || invalid) return;
     checkoutKey.current ??= crypto.randomUUID();
     const form = Object.fromEntries(new FormData(event.currentTarget));
     const parsed = CreateShopOrderRequestSchema.safeParse({
@@ -226,6 +228,14 @@ export function Checkout() {
               <CardDescription>
                 {t("Tell us where your new favorites are going.")}
               </CardDescription>
+              {clerkEnabled && ready && !signedIn && (
+                <Link
+                  className="text-sm text-primary underline"
+                  href="/sign-in?redirect_url=%2Fcheckout"
+                >
+                  {t("Sign in to save this order to your account")}
+                </Link>
+              )}
             </CardHeader>
             <CardContent>
               <form
@@ -308,7 +318,11 @@ export function Checkout() {
                     }}
                   />
                 )}
-                <Button type="submit" size="lg" disabled={mutation.isPending}>
+                <Button
+                  type="submit"
+                  size="lg"
+                  disabled={!ready || mutation.isPending}
+                >
                   {mutation.isPending
                     ? t("Placing your order…")
                     : t("Place order")}

@@ -25,7 +25,7 @@ class ShopOrderMapperTests {
     @Test
     void accountOrderExposesUserIdAndPreservesEmailSnapshot() {
         User user = new User();
-        user.setId(42L);
+        user.setId("user_testCustomer");
         user.setEmail("new@example.com");
         Order order = new Order();
         order.setUser(user);
@@ -33,7 +33,7 @@ class ShopOrderMapperTests {
 
         var response = mapper.toResponse(order);
 
-        assertThat(response.userId()).isEqualTo(42L);
+        assertThat(response.userId()).isEqualTo("user_testCustomer");
         assertThat(response.email()).isEqualTo("original@example.com");
     }
 }

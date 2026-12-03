@@ -19,12 +19,15 @@ async function request<T>(
   path: string,
   method = "GET",
   body?: unknown,
+  getToken?: () => Promise<string>,
 ): Promise<T> {
+  const headers = new Headers();
+  if (body !== undefined) headers.set("Content-Type", "application/json");
+  if (getToken) headers.set("Authorization", `Bearer ${await getToken()}`);
   const response = await fetch(`${baseUrl}${path}`, {
     method,
-    credentials: "include",
-    headers:
-      body === undefined ? undefined : { "Content-Type": "application/json" },
+    credentials: "omit",
+    headers,
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (!response.ok) {
@@ -41,41 +44,60 @@ async function request<T>(
   return response.json() as Promise<T>;
 }
 
-function resource<Response, Create, Update>(path: string) {
+export function createShopApi(getToken?: () => Promise<string>) {
+  const send = <T>(path: string, method = "GET", body?: unknown) =>
+    request<T>(path, method, body, getToken);
+
+  function resource<Response, Create, Update>(path: string) {
+    return {
+      list: () => send<Response[]>(path),
+      get: (id: number) => send<Response>(`${path}/${id}`),
+      create: (body: Create) => send<Response>(path, "POST", body),
+      update: (id: number, body: Update) =>
+        send<Response>(`${path}/${id}`, "PUT", body),
+      delete: (id: number) => send<void>(`${path}/${id}`, "DELETE"),
+    };
+  }
+
+  const addresses = "/account/billingAddresses";
   return {
-    list: () => request<Response[]>(path),
-    get: (id: number) => request<Response>(`${path}/${id}`),
-    create: (body: Create) => request<Response>(path, "POST", body),
-    update: (id: number, body: Update) =>
-      request<Response>(`${path}/${id}`, "PUT", body),
-    delete: (id: number) => request<void>(`${path}/${id}`, "DELETE"),
+    ensureAccount: () => send<void>("/account/profile", "PUT"),
+    catalog: () => request<dto.CatalogResponse>("/catalog"),
+    customerOrders: () => send<dto.CustomerOrderResponse[]>("/account/orders"),
+    billingAddresses: {
+      list: () => send<dto.BillingAddressResponse[]>(addresses),
+      create: (body: dto.BillingAddressRequest) =>
+        send<dto.BillingAddressResponse>(addresses, "POST", body),
+      update: (id: number, body: dto.UpdateBillingAddressRequest) =>
+        send<dto.BillingAddressResponse>(`${addresses}/${id}`, "PUT", body),
+      delete: (id: number) => send<void>(`${addresses}/${id}`, "DELETE"),
+    },
+    categories: resource<
+      dto.CategoryResponse,
+      dto.CreateCategoryRequest,
+      dto.UpdateCategoryRequest
+    >("/categories"),
+    products: resource<
+      dto.ProductResponse,
+      dto.CreateProductRequest,
+      dto.UpdateProductRequest
+    >("/products"),
+    productVariants: resource<
+      dto.ProductVariantResponse,
+      dto.CreateProductVariantRequest,
+      dto.UpdateProductVariantRequest
+    >("/productVariants"),
+    productImages: resource<
+      dto.ProductImageResponse,
+      dto.CreateProductImageRequest,
+      dto.UpdateProductImageRequest
+    >("/productImages"),
+    shopOrders: resource<
+      dto.ShopOrderResponse,
+      dto.CreateShopOrderRequest,
+      dto.UpdateShopOrderRequest
+    >("/shopOrders"),
   };
 }
 
-export const shopApi = {
-  categories: resource<
-    dto.CategoryResponse,
-    dto.CreateCategoryRequest,
-    dto.UpdateCategoryRequest
-  >("/categories"),
-  products: resource<
-    dto.ProductResponse,
-    dto.CreateProductRequest,
-    dto.UpdateProductRequest
-  >("/products"),
-  productVariants: resource<
-    dto.ProductVariantResponse,
-    dto.CreateProductVariantRequest,
-    dto.UpdateProductVariantRequest
-  >("/productVariants"),
-  productImages: resource<
-    dto.ProductImageResponse,
-    dto.CreateProductImageRequest,
-    dto.UpdateProductImageRequest
-  >("/productImages"),
-  shopOrders: resource<
-    dto.ShopOrderResponse,
-    dto.CreateShopOrderRequest,
-    dto.UpdateShopOrderRequest
-  >("/shopOrders"),
-};
+export const shopApi = createShopApi();

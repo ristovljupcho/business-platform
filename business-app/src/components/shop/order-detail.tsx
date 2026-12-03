@@ -7,7 +7,8 @@ import { useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ArrowLeft, Trash2 } from "lucide-react";
-import { shopApi, ApiError } from "@/lib/api/client";
+import { ApiError } from "@/lib/api/client";
+import { useShopSession } from "@/lib/auth/session";
 import { localizedError } from "@/lib/i18n/errors";
 import type {
   ShopOrderResponse,
@@ -15,7 +16,7 @@ import type {
 } from "@/lib/api/types";
 import { UpdateShopOrderRequestSchema } from "@/lib/api/schemas";
 import { orderActions } from "@/lib/shop/model";
-import { useCatalog } from "@/lib/shop/queries";
+import { useAdminCatalog } from "@/lib/shop/queries";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -52,11 +53,12 @@ import {
 } from "./common";
 
 export function OrderDetail({ id }: { id: number }) {
+  const { api } = useShopSession();
   const { t } = useI18n();
 
   const order = useQuery({
     queryKey: ["order", id],
-    queryFn: () => shopApi.shopOrders.get(id),
+    queryFn: () => api.shopOrders.get(id),
     enabled: Number.isSafeInteger(id) && id > 0,
     retry: false,
   });
@@ -91,9 +93,10 @@ export function OrderDetail({ id }: { id: number }) {
 }
 
 function OrderEditor({ order }: { order: ShopOrderResponse }) {
+  const { api } = useShopSession();
   const { t, money, option, language } = useI18n();
 
-  const catalog = useCatalog();
+  const catalog = useAdminCatalog();
   const queryClient = useQueryClient();
   const router = useRouter();
   const [notes, setNotes] = useState(order.notes ?? "");
@@ -111,10 +114,10 @@ function OrderEditor({ order }: { order: ShopOrderResponse }) {
   const mutation = useMutation({
     mutationFn: async (request: UpdateShopOrderRequest | "archive") => {
       if (request === "archive") {
-        await shopApi.shopOrders.delete(order.id);
+        await api.shopOrders.delete(order.id);
         return null;
       }
-      return shopApi.shopOrders.update(
+      return api.shopOrders.update(
         order.id,
         UpdateShopOrderRequestSchema.parse(request),
       );

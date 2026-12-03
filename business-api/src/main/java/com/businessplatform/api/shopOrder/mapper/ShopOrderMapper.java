@@ -1,6 +1,7 @@
 package com.businessplatform.api.shopOrder.mapper;
 
 import com.businessplatform.api.shopOrder.dto.CreateShopOrderRequest;
+import com.businessplatform.api.shopOrder.dto.CustomerOrderResponse;
 import com.businessplatform.api.shopOrder.dto.OrderItemResponse;
 import com.businessplatform.api.shopOrder.dto.ShopOrderResponse;
 import com.businessplatform.api.shopOrder.model.OrderItem;
@@ -27,6 +28,8 @@ public interface ShopOrderMapper {
 
     @Mapping(target = "userId", source = "user.id")
     ShopOrderResponse toResponse(Order order);
+
+    CustomerOrderResponse toCustomerResponse(Order order);
 
     OrderItemResponse toResponse(OrderItem item);
 }

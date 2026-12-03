@@ -10,6 +10,13 @@ export type PaymentStatus = "UNPAID" | "PAID";
 
 export type UserRole = "ADMIN" | "USER";
 
+export interface CatalogResponse {
+  products: ProductResponse[];
+  categories: CategoryResponse[];
+  variants: ProductVariantResponse[];
+  images: ProductImageResponse[];
+}
+
 export interface CategoryResponse {
   id: number;
   name: string;
@@ -140,6 +147,17 @@ export interface CreateShopOrderRequest {
   items: OrderItemRequest[];
 }
 
+export interface CustomerOrderResponse {
+  id: number;
+  orderNumber: string;
+  status: OrderStatus;
+  paymentStatus: PaymentStatus;
+  total: number;
+  currency: string;
+  createdAt: string;
+  items: OrderItemResponse[];
+}
+
 export interface OrderItemRequest {
   variantId: number;
   quantity: number;
@@ -161,7 +179,7 @@ export interface OrderItemResponse {
 
 export interface ShopOrderResponse {
   id: number;
-  userId: number | null;
+  userId: string | null;
   orderNumber: string;
   checkoutKey: string;
   status: OrderStatus;
@@ -192,4 +210,33 @@ export interface UpdateShopOrderRequest {
   notes?: string | null;
   items?: OrderItemRequest[] | null;
   version: number;
+}
+
+export interface BillingAddressRequest {
+  fullName: string;
+  addressLine1: string;
+  addressLine2?: string | null;
+  city: string;
+  postalCode: string;
+  country: string;
+}
+
+export interface BillingAddressResponse {
+  id: number;
+  fullName: string;
+  addressLine1: string;
+  addressLine2: string | null;
+  city: string;
+  postalCode: string;
+  country: string;
+  version: number;
+}
+
+export interface CurrentUserResponse {
+  role: UserRole;
+}
+
+export interface UpdateBillingAddressRequest {
+  version: number;
+  address: BillingAddressRequest;
 }

@@ -1,4 +1,8 @@
 import { Orders } from "@/components/shop/orders";
-export default function OrdersPage() {
+import { requireAdmin } from "@/lib/auth/server";
+
+export default async function OrdersPage() {
+  await requireAdmin();
+
   return <Orders />;
 }

@@ -18,6 +18,8 @@ public interface ShopOrderRepository extends JpaRepository<Order, Long> {
 
     List<Order> findAllByArchivedFalseOrderByIdAsc();
 
+    List<Order> findAllByUserIdAndArchivedFalseOrderByIdDesc(String userId);
+
     Optional<Order> findByIdAndArchivedFalse(Long id);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

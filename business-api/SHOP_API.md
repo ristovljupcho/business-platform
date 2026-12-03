@@ -1,7 +1,7 @@
 # Shop API scaffold
 
-All routes support POST (create), GET (full list), GET /{id}, PUT /{id},
-and DELETE /{id}. List endpoints return JSON arrays ordered by ID, without pagination parameters.
+Management routes support POST (create), GET (full list), GET /{id}, PUT /{id},
+and DELETE /{id}. Their lists are ordered by ID, without pagination parameters.
 Updates require the current `version` from a GET response.
 
 | Route | Resource |
@@ -11,6 +11,23 @@ Updates require the current `version` from a GET response.
 | `/api/productVariants` | Sellable size/color combinations |
 | `/api/productImages` | Product images, optionally specific to a variant |
 | `/api/shopOrders` | Orders with nested order items |
+
+## Access
+
+| Request | Access |
+| --- | --- |
+| `GET /api/catalog` | Public. Active products, their categories, active variants, and eligible images. |
+| `POST /api/shopOrders` | Public. A valid bearer token attaches the order to that account. |
+| `GET /api/me` | Signed in. Returns the current database role. |
+| `PUT /api/account/profile` | Signed in. Creates a local customer profile if needed. |
+| `GET /api/account/orders` | Signed in. Returns the account's visible orders, newest first. |
+| `/api/account/billingAddresses` | Signed in. List, create, update and delete addresses belonging to the account. |
+| Other management requests in the routes above | `ADMIN`. |
+
+Set `CLERK_ISSUER` to the Clerk Frontend API URL and `CLERK_AUTHORIZED_PARTIES`
+to the comma-separated browser origins. Set the server-only `CLERK_SECRET_KEY`
+for customer profile provisioning. Spring verifies session tokens with the
+issuer's public keys and reads the role from `shop.users`.
 
 ## Neon connection
 
@@ -90,10 +107,11 @@ POST `/api/shopOrders`:
 
 Checkout keys are unique; reusing one returns 409 and cannot create a second order.
 New checkout requests require a valid, non-blank email. Orders expose a nullable
-`userId`: `null` means guest checkout; a non-null value references `shop.users`.
-The checkout request does not accept a user ID. All current checkouts remain guest
-orders until authentication is implemented; authenticated ownership must then be
-assigned by the server. The order email is a snapshot, independent of user profiles.
+`userId`. Guest orders return `null`. Account orders return the Clerk user ID
+stored in `shop.users.id`.
+The checkout request does not accept a user ID. Spring assigns ownership from the
+verified Clerk session when present. The order email is a snapshot, independent
+of user profiles. Guest orders stay unlinked when someone registers with the same email.
 Existing orders may retain their original missing email and remain readable.
 
 Duplicate variants in a request are rejected; increase their quantity instead.
@@ -128,8 +146,7 @@ Cancellation restores stock exactly once. DELETE cancels and archives an eligibl
 unpaid order; completed or paid orders cannot be deleted. Archived orders disappear
 from API reads, while their history remains in the database.
 
-No courier integration or tracking is included. Authentication and authorization
-are not implemented; these management routes are not ready for public exposure.
+No courier integration or tracking is included.
 
 ## Migrations and verification
 
@@ -155,13 +172,18 @@ test execution, and live database migrations require a separate run per AGENTS.m
 
 ## Users
 
-`shop.users` stores a user's name, email, and role, together with the standard
-identity, timestamps, and optimistic-lock version. Email addresses are unique
-ignoring case and surrounding spaces. Roles are `ADMIN` (page administrator) and
-`USER` (regular user); new records default to `USER` in both Java and PostgreSQL.
+`shop.users.id` stores the Clerk user ID as a string. Both `shop.orders.user_id`
+and `shop.billing_address.user_id` reference it. These definitions apply when the
+tables and columns are created. Databases with numeric user IDs require a separate
+conversion before using Clerk IDs.
 
-The user entity and repository provide persistence only. Authentication, password
-storage, user endpoints, and role-based access enforcement are not implemented.
+User records store a name, email, role, timestamps, and optimistic-lock version.
+Email addresses are unique ignoring case and surrounding spaces. Roles are
+`ADMIN` (page administrator) and `USER` (regular user). New records default to
+`USER` in both Java and PostgreSQL.
+
+Clerk handles sign-in. Spring provisions a new local customer account with the
+verified primary Clerk email. A database operator grants `ADMIN` explicitly.
 No administrator account is seeded. Liquibase creates the table on API startup.
 
 ## Mock data

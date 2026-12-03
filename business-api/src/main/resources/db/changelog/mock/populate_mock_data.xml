@@ -11,11 +11,13 @@
             <sqlCheck expectedResult="0">SELECT COUNT(*) FROM shop.users WHERE lower(trim(email)) IN ('mock-customer-one@example.com', 'mock-customer-two@example.com')</sqlCheck>
         </preConditions>
         <insert schemaName="shop" tableName="users">
+            <column name="id" value="user_mock_customer_one"/>
             <column name="name" value="Demo Customer One"/>
             <column name="email" value="mock-customer-one@example.com"/>
         </insert>
 
         <insert schemaName="shop" tableName="users">
+            <column name="id" value="user_mock_customer_two"/>
             <column name="name" value="Demo Customer Two"/>
             <column name="email" value="mock-customer-two@example.com"/>
         </insert>

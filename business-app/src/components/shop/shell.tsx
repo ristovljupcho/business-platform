@@ -20,12 +20,16 @@ import { useCart } from "./cart-provider";
 import { LanguageSelector } from "./language-selector";
 import { ProfileMenu } from "./profile-menu";
 import { AdminNavigation } from "@/components/admin/navigation";
+import { useShopSession } from "@/lib/auth/session";
+import { LoadingScreen } from "./loading-screen";
 
 export function ShopShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { t } = useI18n();
+  const { ready } = useShopSession();
 
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    if (!ready) return <LoadingScreen label={t("Loading details")} />;
     return (
       <div className="flex min-h-screen flex-col">
         <a

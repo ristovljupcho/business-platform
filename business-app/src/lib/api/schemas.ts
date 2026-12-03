@@ -17,6 +17,13 @@ export const PaymentStatusSchema = z.enum(["UNPAID", "PAID"]);
 
 export const UserRoleSchema = z.enum(["ADMIN", "USER"]);
 
+export const CatalogResponseSchema: z.ZodType<dto.CatalogResponse> = z.object({
+  products: z.array(z.lazy(() => ProductResponseSchema)),
+  categories: z.array(z.lazy(() => CategoryResponseSchema)),
+  variants: z.array(z.lazy(() => ProductVariantResponseSchema)),
+  images: z.array(z.lazy(() => ProductImageResponseSchema)),
+});
+
 export const CategoryResponseSchema: z.ZodType<dto.CategoryResponse> = z.object(
   {
     id: z.number().int().safe(),
@@ -266,6 +273,18 @@ export const CreateShopOrderRequestSchema: z.ZodType<dto.CreateShopOrderRequest>
       .max(100),
   });
 
+export const CustomerOrderResponseSchema: z.ZodType<dto.CustomerOrderResponse> =
+  z.object({
+    id: z.number().int().safe(),
+    orderNumber: z.string(),
+    status: z.lazy(() => OrderStatusSchema),
+    paymentStatus: z.lazy(() => PaymentStatusSchema),
+    total: z.number().finite(),
+    currency: z.string(),
+    createdAt: z.string(),
+    items: z.array(z.lazy(() => OrderItemResponseSchema)),
+  });
+
 export const OrderItemRequestSchema: z.ZodType<dto.OrderItemRequest> = z.object(
   {
     variantId: z.number().int().safe().min(1),
@@ -291,7 +310,7 @@ export const OrderItemResponseSchema: z.ZodType<dto.OrderItemResponse> =
 export const ShopOrderResponseSchema: z.ZodType<dto.ShopOrderResponse> =
   z.object({
     id: z.number().int().safe(),
-    userId: z.number().int().safe().nullable(),
+    userId: z.string().nullable(),
     orderNumber: z.string(),
     checkoutKey: z.string(),
     status: z.lazy(() => OrderStatusSchema),
@@ -328,4 +347,52 @@ export const UpdateShopOrderRequestSchema: z.ZodType<dto.UpdateShopOrderRequest>
       .nullable()
       .optional(),
     version: z.number().int().safe().min(0),
+  });
+
+export const BillingAddressRequestSchema: z.ZodType<dto.BillingAddressRequest> =
+  z.object({
+    fullName: z
+      .string()
+      .refine((value) => value.trim().length > 0, "Must not be blank")
+      .max(200),
+    addressLine1: z
+      .string()
+      .refine((value) => value.trim().length > 0, "Must not be blank")
+      .max(300),
+    addressLine2: z.string().max(300).nullable().optional(),
+    city: z
+      .string()
+      .refine((value) => value.trim().length > 0, "Must not be blank")
+      .max(100),
+    postalCode: z
+      .string()
+      .refine((value) => value.trim().length > 0, "Must not be blank")
+      .max(20),
+    country: z
+      .string()
+      .refine((value) => value.trim().length > 0, "Must not be blank")
+      .regex(new RegExp("[A-Z]{2}")),
+  });
+
+export const BillingAddressResponseSchema: z.ZodType<dto.BillingAddressResponse> =
+  z.object({
+    id: z.number().int().safe(),
+    fullName: z.string(),
+    addressLine1: z.string(),
+    addressLine2: z.string().nullable(),
+    city: z.string(),
+    postalCode: z.string(),
+    country: z.string(),
+    version: z.number().int().safe(),
+  });
+
+export const CurrentUserResponseSchema: z.ZodType<dto.CurrentUserResponse> =
+  z.object({
+    role: z.lazy(() => UserRoleSchema),
+  });
+
+export const UpdateBillingAddressRequestSchema: z.ZodType<dto.UpdateBillingAddressRequest> =
+  z.object({
+    version: z.number().int().safe().min(0),
+    address: z.lazy(() => BillingAddressRequestSchema),
   });

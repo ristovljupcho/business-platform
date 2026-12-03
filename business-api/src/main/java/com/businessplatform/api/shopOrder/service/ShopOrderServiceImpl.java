@@ -9,6 +9,7 @@ import com.businessplatform.api.productVariant.repository.ProductVariantReposito
 import com.businessplatform.api.productVariant.util.ProductVariantMessages;
 import com.businessplatform.api.shopOrder.config.ShopSettings;
 import com.businessplatform.api.shopOrder.dto.CreateShopOrderRequest;
+import com.businessplatform.api.shopOrder.dto.CustomerOrderResponse;
 import com.businessplatform.api.shopOrder.dto.OrderItemRequest;
 import com.businessplatform.api.shopOrder.dto.ShopOrderResponse;
 import com.businessplatform.api.shopOrder.dto.UpdateShopOrderRequest;
@@ -19,7 +20,9 @@ import com.businessplatform.api.shopOrder.model.PaymentStatus;
 import com.businessplatform.api.shopOrder.model.Order;
 import com.businessplatform.api.shopOrder.repository.ShopOrderRepository;
 import com.businessplatform.api.shopOrder.util.ShopOrderMessages;
+import com.businessplatform.api.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,14 +48,25 @@ public class ShopOrderServiceImpl implements ShopOrderService {
     private final ProductRepository productRepository;
     private final ShopOrderMapper mapper;
     private final ShopSettings settings;
+    private final UserRepository users;
 
     @Override
     @Transactional
     public ShopOrderResponse create(CreateShopOrderRequest request) {
+
+        return create(request, null);
+    }
+
+    @Override
+    @Transactional
+    public ShopOrderResponse create(CreateShopOrderRequest request, @Nullable String userId) {
         if (repository.existsByCheckoutKey(request.checkoutKey())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, ShopOrderMessages.DUPLICATE_CHECKOUT);
         }
         Order order = mapper.toEntity(request);
+        if (userId != null) {
+            order.setUser(users.getReferenceById(userId));
+        }
         order.setOrderNumber(UUID.randomUUID().toString());
         order.setCurrency(settings.currency());
         order.setShippingFee(settings.shippingFee());
@@ -74,6 +88,13 @@ public class ShopOrderServiceImpl implements ShopOrderService {
                 new ResponseStatusException(HttpStatus.NOT_FOUND, ShopOrderMessages.notFound(id)));
 
         return mapper.toResponse(order);
+    }
+
+    @Override
+    public List<CustomerOrderResponse> findAllForUser(String userId) {
+
+        return repository.findAllByUserIdAndArchivedFalseOrderByIdDesc(userId).stream()
+                .map(mapper::toCustomerResponse).toList();
     }
 
     @Override

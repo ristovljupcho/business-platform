@@ -18,7 +18,7 @@
         </preConditions>
 
         <createTable schemaName="shop" tableName="users">
-            <column name="id" type="BIGINT" autoIncrement="true" generationType="BY DEFAULT">
+            <column name="id" type="VARCHAR(255)">
                 <constraints primaryKey="true" nullable="false" />
             </column>
             <column name="name" type="VARCHAR(200)">
@@ -434,7 +434,7 @@
         </preConditions>
 
         <addColumn schemaName="shop" tableName="orders">
-            <column name="user_id" type="BIGINT" />
+            <column name="user_id" type="VARCHAR(255)" />
         </addColumn>
 
         <addForeignKeyConstraint baseTableSchemaName="shop" baseTableName="orders" baseColumnNames="user_id" referencedTableSchemaName="shop" referencedTableName="users" referencedColumnNames="id" constraintName="order_user_foreign_key" onDelete="RESTRICT" />
@@ -455,7 +455,7 @@
             <column name="id" type="BIGINT" autoIncrement="true" generationType="BY DEFAULT">
                 <constraints primaryKey="true" nullable="false" />
             </column>
-            <column name="user_id" type="BIGINT">
+            <column name="user_id" type="VARCHAR(255)">
                 <constraints nullable="false" />
             </column>
             <column name="full_name" type="VARCHAR(200)">

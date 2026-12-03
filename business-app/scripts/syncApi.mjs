@@ -54,6 +54,7 @@ for (const file of await walk(java)) {
 }
 
 const nullableResponseFields = new Set([
+  "BillingAddressResponse.addressLine2",
   "ProductResponse.description",
   "ProductResponse.categoryId",
   "ProductImageResponse.variantId",
@@ -145,6 +146,27 @@ for (const record of records) {
   }
   types += "}\n";
   schemas += "});\n";
+}
+
+async function writeGenerated(relative, content) {
+  const destination = path.join(root, relative);
+  const formatted = await format(content, { parser: "typescript" });
+  if (check) {
+    if (
+      (await readFile(destination, "utf8")).replace(/\r\n/g, "\n") !== formatted
+    )
+      throw new Error(`${relative} is stale. Run npm run sync:api.`);
+  } else {
+    await mkdir(path.dirname(destination), { recursive: true });
+    await writeFile(destination, formatted);
+  }
+}
+
+await writeGenerated("src/lib/api/types.ts", types);
+await writeGenerated("src/lib/api/schemas.ts", schemas);
+if (process.argv.includes("--contracts-only")) {
+  console.log(`${check ? "Checked" : "Generated"} API types and schemas.`);
+  process.exit(0);
 }
 
 // Reuse the existing fictional Liquibase data without connecting to a database.
@@ -239,23 +261,7 @@ for (const [name, type] of Object.entries(fixtureTypes))
   seed += `  ${name}: dto.${type}[];\n`;
 seed += `}\n\nexport const seedData = ${JSON.stringify(fixtures, null, 2)} satisfies MockData;\n`;
 
-for (const [relative, content] of [
-  ["src/lib/api/types.ts", types],
-  ["src/lib/api/schemas.ts", schemas],
-  ["src/mocks/seedData.ts", seed],
-]) {
-  const destination = path.join(root, relative);
-  const formatted = await format(content, { parser: "typescript" });
-  if (check) {
-    if (
-      (await readFile(destination, "utf8")).replace(/\r\n/g, "\n") !== formatted
-    )
-      throw new Error(`${relative} is stale. Run npm run sync:api.`);
-  } else {
-    await mkdir(path.dirname(destination), { recursive: true });
-    await writeFile(destination, formatted);
-  }
-}
+await writeGenerated("src/mocks/seedData.ts", seed);
 console.log(
   `${check ? "Checked" : "Generated"} ${records.length} DTOs, ${enums.size} enums, and shop fixtures.`,
 );
