@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CatalogManager } from "./catalog-manager";
 import { EmptyState, ErrorState } from "@/components/shop/common";
-import { shopApi } from "@/lib/api/client";
+import { useShopSession } from "@/lib/auth/session";
 import * as schemas from "@/lib/api/schemas";
 import { useI18n } from "@/lib/i18n/provider";
 import type { AdminField } from "@/lib/shop/admin-form";
@@ -32,6 +32,7 @@ const variantFields: AdminField[] = [
 ];
 
 export function CategoriesAdmin() {
+  const { api } = useShopSession();
   return (
     <div className="site-container py-8">
       <CatalogManager
@@ -39,7 +40,7 @@ export function CategoriesAdmin() {
         singular="category"
         queryKey={["admin", "categories"]}
         fields={categoryFields}
-        api={shopApi.categories}
+        api={api.categories}
         createSchema={schemas.CreateCategoryRequestSchema}
         updateSchema={schemas.UpdateCategoryRequestSchema}
       />
@@ -48,10 +49,11 @@ export function CategoriesAdmin() {
 }
 
 export function ProductsAdmin() {
+  const { api } = useShopSession();
   const { t } = useI18n();
   const categories = useQuery({
     queryKey: ["admin", "categories"],
-    queryFn: shopApi.categories.list,
+    queryFn: api.categories.list,
   });
   const fields = useMemo<AdminField[]>(
     () => [
@@ -111,7 +113,7 @@ export function ProductsAdmin() {
           singular="product"
           queryKey={["admin", "products"]}
           fields={fields}
-          api={shopApi.products}
+          api={api.products}
           createSchema={schemas.CreateProductRequestSchema}
           updateSchema={schemas.UpdateProductRequestSchema}
           actions={(product) => (
@@ -129,10 +131,11 @@ export function ProductsAdmin() {
 }
 
 export function ProductInventoryAdmin({ id }: { id: number }) {
+  const { api } = useShopSession();
   const { t } = useI18n();
   const product = useQuery({
     queryKey: ["admin", "product", String(id)],
-    queryFn: () => shopApi.products.get(id),
+    queryFn: () => api.products.get(id),
     enabled: Number.isSafeInteger(id) && id > 0,
     retry: false,
   });
@@ -169,33 +172,34 @@ export function ProductInventoryAdmin({ id }: { id: number }) {
 }
 
 function ProductInventory({ id }: { id: number }) {
+  const { api } = useShopSession();
   const { t } = useI18n();
   const variants = useQuery({
     queryKey: ["admin", "variant-options", String(id)],
     queryFn: async () =>
-      (await shopApi.productVariants.list()).filter(
+      (await api.productVariants.list()).filter(
         (variant) => variant.productId === id,
       ),
   });
   const variantApi = useMemo(
     () => ({
-      ...shopApi.productVariants,
+      ...api.productVariants,
       list: async () =>
-        (await shopApi.productVariants.list()).filter(
+        (await api.productVariants.list()).filter(
           (variant) => variant.productId === id,
         ),
     }),
-    [id],
+    [api.productVariants, id],
   );
   const imageApi = useMemo(
     () => ({
-      ...shopApi.productImages,
+      ...api.productImages,
       list: async () =>
-        (await shopApi.productImages.list()).filter(
+        (await api.productImages.list()).filter(
           (image) => image.productId === id,
         ),
     }),
-    [id],
+    [api.productImages, id],
   );
   const imageFields = useMemo<AdminField[]>(
     () => [

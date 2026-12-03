@@ -1,5 +1,9 @@
 import { CategoriesAdmin } from "@/components/admin/catalog-pages";
 
-export default function CategoriesPage() {
+import { requireAdmin } from "@/lib/auth/server";
+
+export default async function CategoriesPage() {
+  await requireAdmin();
+
   return <CategoriesAdmin />;
 }

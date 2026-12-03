@@ -1,6 +1,7 @@
 "use client";
 
 import { LogIn, LogOut, Monitor, Moon, Sun, UserRound } from "lucide-react";
+import Link from "next/link";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -15,22 +16,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useI18n } from "@/lib/i18n/provider";
+import { clerkEnabled } from "@/lib/auth/config";
+import { useShopSession } from "@/lib/auth/session";
 
-export function ProfileMenu({
-  signedIn = false,
-  onLogin,
-  onViewProfile,
-  onSignOut,
-}: {
-  signedIn?: boolean;
-  onLogin?: () => void;
-  onViewProfile?: () => void;
-  onSignOut?: () => void;
-}) {
+export function ProfileMenu() {
   const { t } = useI18n();
   const { theme, setTheme } = useTheme();
-  const comingSoon = () =>
-    toast.info(t("Account features will be available soon."));
+  const { ready, signedIn, signOut } = useShopSession();
 
   return (
     <DropdownMenu modal={false}>
@@ -46,24 +38,33 @@ export function ProfileMenu({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-44">
-        {signedIn ? (
+        {clerkEnabled && ready && (
           <>
-            <DropdownMenuItem onSelect={onViewProfile ?? comingSoon}>
-              <UserRound aria-hidden="true" />
-              {t("View profile")}
+            <DropdownMenuItem asChild>
+              <Link href={signedIn ? "/account" : "/sign-in"}>
+                {signedIn ? (
+                  <UserRound aria-hidden="true" />
+                ) : (
+                  <LogIn aria-hidden="true" />
+                )}
+                {t(signedIn ? "View profile" : "Login")}
+              </Link>
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={onSignOut ?? comingSoon}>
-              <LogOut aria-hidden="true" />
-              {t("Sign out")}
-            </DropdownMenuItem>
+            {signedIn && (
+              <DropdownMenuItem
+                onSelect={() => {
+                  void signOut?.().catch(() =>
+                    toast.error(t("Unable to sign out.")),
+                  );
+                }}
+              >
+                <LogOut aria-hidden="true" />
+                {t("Sign out")}
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuSeparator />
           </>
-        ) : (
-          <DropdownMenuItem onSelect={onLogin ?? comingSoon}>
-            <LogIn aria-hidden="true" />
-            {t("Login")}
-          </DropdownMenuItem>
         )}
-        <DropdownMenuSeparator />
         <DropdownMenuLabel>{t("Appearance")}</DropdownMenuLabel>
         <DropdownMenuRadioGroup
           value={theme ?? "system"}

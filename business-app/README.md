@@ -61,8 +61,8 @@ AI-generated concept photos in `public/images/jewellery-*.png` illustrate the
 demo collection and are labelled as samples. Real API image URLs take precedence.
 Replace the sample catalog and imagery with actual products before launch.
 
-The workspace has no authentication yet. Protect both admin routes and backend
-management endpoints before connecting it to a public production deployment.
+The public storefront supports guest checkout. Clerk sign-in enables customer
+accounts and access to the admin workspace for users with the database `ADMIN` role.
 
 ### ReUI references and previews
 
@@ -145,7 +145,7 @@ npm run check:api
 ```
 
 The generator reads Java records, enums, and Bean Validation annotations, plus
-`business-api/src/main/resources/db/changelog/mock/mock_data.xml`. It resolves
+`business-api/src/main/resources/db/changelog/mock/populate_mock_data.xml`. It resolves
 fixture foreign keys locally and nests order items into order responses.
 Generated files are committed so the frontend can run independently.
 
@@ -155,6 +155,8 @@ listed in the generator because response records do not declare it. Review that
 list when adding response fields. Long IDs use JavaScript safe integers, money is
 represented as JSON numbers, and Instants remain ISO strings. Mocks approximate
 business behavior and cannot reproduce database locking or cross-tab concurrency.
+Use `node scripts/syncApi.mjs --contracts-only` to regenerate only the DTOs and
+schemas. Add `--check` to verify them without regenerating mock fixtures.
 
 ## Connect the real API
 
@@ -162,14 +164,27 @@ Copy `.env.example` to `.env.local`, then configure:
 
 ```dotenv
 NEXT_PUBLIC_API_MOCKING=disabled
-NEXT_PUBLIC_API_BASE_URL=http://localhost:8080/api
+NEXT_PUBLIC_API_BASE_URL=/api
+API_ORIGIN=http://localhost:8080
 ```
 
-Restart `npm run dev` after environment changes. No component or query changes are
-needed. The backend must permit the frontend origin and credentialed requests if
-hosted on another origin. The client includes cookies; adapt authentication and
-CSRF handling to the backend's eventual auth contract. Route protection and API
-authorization still need implementation.
+Restart `npm run dev` after environment changes. The same-origin rewrite forwards
+API requests to Spring. Requests that need an account carry a Clerk bearer token.
+
+## Clerk setup
+
+1. In Clerk, enable email sign-up and verification. Configure the publishable
+   key and server-only `CLERK_SECRET_KEY` in `.env.local`.
+2. Configure Spring with the same Clerk Frontend API issuer and secret key, and
+   the exact frontend origin in `CLERK_AUTHORIZED_PARTIES`. Start with a database
+   whose three user key columns use the string types in the shop schema.
+3. Sign in as the intended staff user and open `/account` to create the local
+   profile. A database operator can grant `ADMIN` to that exact Clerk user ID.
+   Keep this grant out of the public sign-up flow.
+
+Test Clerk against the live Spring API with MSW disabled. Without Clerk keys the
+storefront can still serve guests. Signed-in purchases appear in `/account`,
+which also offers saved billing addresses.
 
 Production builds never start MSW. Set the live API URL at build time; `NEXT_PUBLIC_`
 variables are public and must never hold secrets. When removing mocks, delete
@@ -189,7 +204,7 @@ is supplied. Customer input and API identifiers are never translated.
 
 ## Administration
 
-Open `/admin` directly. The left-side navigation provides Orders, Products, and
+Sign in as an administrator and open `/admin`. The left-side navigation provides Orders, Products, and
 Categories; the storefront has no admin links. Product and category records can
 be created, edited, searched, and deleted with confirmation. Each product's
 **Options & images** page manages SKUs, prices, stock, sizes, colors, and image

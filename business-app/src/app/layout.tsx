@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { Providers } from "./providers";
 import "./globals.css";
 import { ShopShell } from "@/components/shop/shell";
+import { ClerkProvider } from "@clerk/nextjs";
+import { clerkEnabled } from "@/lib/auth/config";
+import { ClerkShopSession } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
   title: {
@@ -17,6 +20,12 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const content = (
+    <Providers>
+      <ShopShell>{children}</ShopShell>
+    </Providers>
+  );
+
   return (
     <html
       lang="en"
@@ -25,9 +34,13 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full">
-        <Providers>
-          <ShopShell>{children}</ShopShell>
-        </Providers>
+        {clerkEnabled ? (
+          <ClerkProvider signInUrl="/sign-in" signUpUrl="/sign-up">
+            <ClerkShopSession>{content}</ClerkShopSession>
+          </ClerkProvider>
+        ) : (
+          content
+        )}
       </body>
     </html>
   );
